@@ -1,0 +1,26 @@
+{
+  "name": "食譜庫 Recipe Vault",
+  "short_name": "食譜庫",
+  "description": "個人食譜收藏，貼上 IG / Threads / YouTube 文字或截圖，AI 自動整理成結構化食譜。",
+  "start_url": "/recipe-vault/",
+  "scope": "/recipe-vault/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#faf7f2",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

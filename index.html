@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>食譜庫</title>
+<meta name="theme-color" content="#faf7f2">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="食譜庫">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#faf7f2;
+    --card:#ffffff;
+    --bg-secondary:#f3ede3;
+    --border:#ece4d6;
+    --text-main:#2c1f0e;
+    --text-sub:#7a6650;
+    --text-faint:#a8917a;
+    --text-placeholder:#c4aa90;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text-main);
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    position:relative;
+    background:var(--bg);
+  }
+  button{font-family:inherit; cursor:pointer;}
+  input,textarea{font-family:inherit;}
+
+  /* ---------- Header ---------- */
+  .header{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    padding:16px 16px 10px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:1px solid transparent;
+  }
+  .header-title{font-size:20px; font-weight:700; color:var(--text-main); line-height:1.2;}
+  .header-count{font-size:11px; color:var(--text-faint); margin-top:2px;}
+  .drive-btn{
+    border:none; border-radius:10px; padding:7px 12px;
+    background:var(--bg-secondary); color:var(--text-sub);
+    font-size:11px; font-weight:600; display:flex; align-items:center; gap:5px;
+    white-space:nowrap;
+  }
+  .drive-btn.connected{color:#2d7a3a;}
+  .drive-btn svg{width:12px; height:12px; flex-shrink:0;}
+  .settings-btn{
+    border:none; background:var(--bg-secondary); color:var(--text-sub);
+    width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    margin-left:6px; flex-shrink:0;
+  }
+  .header-right{display:flex; align-items:center;}
+
+  /* ---------- Search ---------- */
+  .search-wrap{padding:4px 16px 10px; position:relative;}
+  .search-icon{
+    position:absolute; left:28px; top:50%; transform:translateY(-50%);
+    color:var(--text-faint); pointer-events:none;
+  }
+  .search-input{
+    width:100%; background:var(--bg-secondary); border:none; border-radius:8px;
+    padding:8px 12px 8px 34px; font-size:13px; color:var(--text-main); outline:none;
+  }
+  .search-input::placeholder{color:var(--text-placeholder);}
+
+  /* ---------- Toggle ---------- */
+  .toggle-wrap{
+    margin:4px 16px 14px; background:var(--bg-secondary); border-radius:8px;
+    display:flex; padding:3px;
+  }
+  .toggle-btn{
+    flex:1; border:none; background:transparent; border-radius:6px;
+    padding:8px 0; font-size:12px; font-weight:600; color:var(--text-sub);
+  }
+  .toggle-btn.active{background:var(--text-main); color:var(--bg);}
+
+  /* ---------- Category grid ---------- */
+  .section-label{
+    font-size:9px; color:var(--text-faint); font-weight:600;
+    letter-spacing:0.06em; padding:0 16px; margin-bottom:8px; text-transform:uppercase;
+  }
+  .category-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+    padding:0 16px 90px;
+  }
+  .category-pill{
+    border-radius:10px; padding:10px 12px; display:flex; align-items:center; gap:8px;
+    border:none; text-align:left; transition:transform .12s ease;
+  }
+  .category-pill:active{transform:scale(0.97);}
+  .category-emoji{font-size:18px; flex-shrink:0;}
+  .category-info{min-width:0;}
+  .category-name{font-size:11px; font-weight:700; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .category-count{font-size:10px; margin-top:1px;}
+
+  .empty-state{
+    padding:60px 24px; text-align:center; color:var(--text-faint); font-size:13px;
+  }
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:fixed; right:calc(50% - 240px + 18px); bottom:24px;
+    width:38px; height:38px; border-radius:12px; border:none;
+    background:var(--text-main); color:var(--bg); font-size:22px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(44,31,14,0.25); z-index:15; line-height:1;
+  }
+  @media (max-width:480px){
+    .fab{right:18px;}
+  }
+  .fab:active{transform:scale(0.94);}
+
+  /* ---------- Views ---------- */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- Category view header ---------- */
+  .cat-header{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    padding:16px; display:flex; align-items:center; gap:10px;
+  }
+  .back-btn{
+    width:24px; height:24px; border-radius:8px; background:var(--bg-secondary);
+    border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--text-main);
+  }
+  .cat-header-info{display:flex; align-items:baseline; gap:8px; min-width:0;}
+  .cat-header-title{font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .cat-header-count{font-size:10px; color:var(--text-faint); flex-shrink:0;}
+
+  .recipe-list{padding:4px 16px 90px; display:flex; flex-direction:column; gap:10px;}
+  .recipe-card{
+    background:var(--card); border:0.5px solid var(--border); border-radius:12px;
+    padding:12px; display:flex; gap:10px; align-items:flex-start; transition:transform .1s ease;
+  }
+  .recipe-card:active{transform:scale(0.98);}
+  .recipe-icon{
+    width:40px; height:40px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:19px;
+  }
+  .recipe-body{min-width:0; flex:1;}
+  .recipe-title{font-size:13px; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .recipe-ingredients{font-size:10px; color:var(--text-sub); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .recipe-meta{display:flex; align-items:center; gap:8px; margin-top:6px;}
+  .recipe-time{font-size:10px; color:var(--text-faint); display:flex; align-items:center; gap:3px;}
+  .source-badge{font-size:9px; font-weight:700; padding:2px 6px; border-radius:5px;}
+  .source-ig{background:#fde8d8; color:#8b3a1a;}
+  .source-yt{background:#fde8e8; color:#8b1a1a;}
+  .source-th{background:#f3ede3; color:#5a4a3a;}
+
+  /* ---------- Detail view ---------- */
+  #view-detail{
+    position:fixed; top:0; left:50%; transform:translate(calc(-50% + 100%),0);
+    width:100%; max-width:480px; height:100%; background:var(--bg);
+    z-index:50; overflow-y:auto; transition:transform .3s cubic-bezier(0.32,0.72,0,1);
+    display:block; visibility:hidden;
+  }
+  #view-detail.active{transform:translate(-50%,0); visibility:visible;}
+  .detail-header{
+    position:sticky; top:0; background:var(--bg); z-index:5;
+    padding:16px; display:flex; align-items:center; gap:10px;
+  }
+  .detail-header-title{font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .detail-content{padding:0 20px 40px;}
+  .detail-emoji{font-size:48px; line-height:1;}
+  .detail-title{font-size:24px; font-weight:700; margin-top:10px; line-height:1.3;}
+  .detail-stats{display:flex; gap:14px; margin-top:10px; color:var(--text-sub); font-size:13px;}
+  .detail-stats span{display:flex; align-items:center; gap:4px;}
+  .tags-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+  .tag-pill{
+    background:var(--bg-secondary); color:var(--text-sub); font-size:10px; font-weight:600;
+    padding:4px 9px; border-radius:8px;
+  }
+  .detail-section{margin-top:26px;}
+  .detail-section-title{font-size:13px; font-weight:700; color:var(--text-main); margin-bottom:10px;}
+  .ingredient-pills{display:flex; flex-wrap:wrap; gap:8px;}
+  .ingredient-pill{
+    background:var(--bg-secondary); color:var(--text-main); font-size:12px;
+    padding:6px 12px; border-radius:10px;
+  }
+  .steps-list{display:flex; flex-direction:column; gap:14px;}
+  .step-item{display:flex; gap:10px; align-items:flex-start;}
+  .step-num{
+    width:20px; height:20px; border-radius:50%; background:var(--text-main); color:var(--bg);
+    font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; margin-top:1px;
+  }
+  .step-text{font-size:13px; line-height:1.6; color:var(--text-main);}
+  .note-block{
+    background:var(--bg-secondary); color:var(--text-sub); font-size:12px; line-height:1.6;
+    padding:12px 14px; border-radius:10px;
+  }
+  .source-link{font-size:12px; color:#8b3a1a; word-break:break-all;}
+  .delete-btn{
+    width:100%; margin-top:34px; padding:12px; background:transparent;
+    border:1px solid #e8b8b8; border-radius:8px; color:#b23a3a; font-size:13px; font-weight:600;
+  }
+  .delete-btn:active{background:#fde8e8;}
+
+  /* ---------- Add sheet ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(44,31,14,0.45); z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .overlay.active{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:fixed; left:50%; bottom:0; transform:translate(-50%,100%);
+    width:100%; max-width:480px; background:var(--bg); border-radius:18px 18px 0 0;
+    z-index:61; padding:10px 20px 26px; transition:transform .3s cubic-bezier(0.32,0.72,0,1);
+    max-height:88vh; overflow-y:auto;
+  }
+  .sheet.active{transform:translate(-50%,0);}
+  .sheet-handle{width:36px; height:4px; background:var(--border); border-radius:2px; margin:6px auto 16px;}
+  .sheet-title{font-size:16px; font-weight:700;}
+  .sheet-subtitle{font-size:11px; color:var(--text-faint); margin-top:3px; margin-bottom:16px;}
+  .sheet-textarea{
+    width:100%; min-height:100px; background:var(--card); border:0.5px solid var(--border);
+    border-radius:10px; padding:12px; font-size:13px; color:var(--text-main); outline:none; resize:vertical;
+  }
+  .sheet-textarea::placeholder{color:var(--text-placeholder);}
+  .file-preview{
+    margin-top:10px; display:none; align-items:center; gap:8px; font-size:11px; color:var(--text-sub);
+    background:var(--bg-secondary); padding:8px 10px; border-radius:8px;
+  }
+  .file-preview img{width:32px; height:32px; object-fit:cover; border-radius:6px;}
+  .file-preview.active{display:flex;}
+  .sheet-btn-row{display:flex; gap:10px; margin-top:14px;}
+  .sheet-btn{
+    flex:1; border:none; border-radius:8px; padding:12px 0; font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .sheet-btn.secondary{background:var(--bg-secondary); color:var(--text-sub);}
+  .sheet-btn.primary{background:var(--text-main); color:var(--bg);}
+  .sheet-btn:disabled{opacity:0.5;}
+  .format-hints{margin-top:16px; display:flex; flex-direction:column; gap:6px;}
+  .format-hint{font-size:11px; color:var(--text-faint); display:flex; align-items:center; gap:6px;}
+  .status-bar{
+    margin-top:14px; padding:10px 12px; border-radius:8px; font-size:12px;
+    display:none; align-items:center; gap:8px;
+  }
+  .status-bar.active{display:flex;}
+  .status-bar.loading{background:var(--bg-secondary); color:var(--text-sub);}
+  .status-bar.success{background:#d8f0e0; color:#1a6b3a;}
+  .status-bar.error{background:#fde8e8; color:#7a1a1a;}
+  .spinner{
+    width:13px; height:13px; border-radius:50%; border:2px solid var(--border);
+    border-top-color:var(--text-sub); animation:spin .7s linear infinite; flex-shrink:0;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Settings modal ---------- */
+  .settings-sheet .sheet-title{margin-bottom:2px;}
+  .field-label{font-size:11px; font-weight:600; color:var(--text-sub); margin:14px 0 6px;}
+  .field-input{
+    width:100%; background:var(--card); border:0.5px solid var(--border); border-radius:8px;
+    padding:10px 12px; font-size:12px; color:var(--text-main); outline:none;
+  }
+  .field-hint{font-size:10px; color:var(--text-faint); margin-top:5px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ VIEW: HOME ============ -->
+  <div id="view-home" class="view active">
+    <div class="header">
+      <div>
+        <div class="header-title">食譜庫</div>
+        <div class="header-count" id="recipe-count">0 道料理</div>
+      </div>
+      <div class="header-right">
+        <button class="drive-btn" id="drive-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5l-6.42 11.13 3.6 6.24h12.16l-3.6-6.24H7.71l3.6-6.24z"/><path d="M14.68 3.5l6.42 11.13-3.6 6.24-6.42-11.13z" opacity="0.6"/></svg>
+          <span id="drive-btn-text">連接 Drive</span>
+        </button>
+        <button class="settings-btn" id="settings-btn" aria-label="設定">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.36.14.68.36.94.64"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" class="search-input" id="search-input" placeholder="搜尋食譜或食材…">
+    </div>
+
+    <div class="toggle-wrap">
+      <button class="toggle-btn active" id="toggle-ingredient" data-group="ingredient">依食材</button>
+      <button class="toggle-btn" id="toggle-method" data-group="method">依料理方式</button>
+    </div>
+
+    <div class="section-label" id="section-label">依食材分類</div>
+    <div class="category-grid" id="category-grid"></div>
+  </div>
+
+  <!-- ============ VIEW: CATEGORY LIST ============ -->
+  <div id="view-category" class="view">
+    <div class="cat-header">
+      <button class="back-btn" data-back="home">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="cat-header-info">
+        <span id="cat-header-emoji"></span>
+        <span class="cat-header-title" id="cat-header-title"></span>
+        <span class="cat-header-count" id="cat-header-count"></span>
+      </div>
+    </div>
+    <div class="recipe-list" id="recipe-list"></div>
+  </div>
+
+  <!-- FAB (shared, shown on home + category) -->
+  <button class="fab" id="fab-add">+</button>
+
+  <!-- ============ VIEW: DETAIL (slide-in) ============ -->
+  <div id="view-detail" class="view">
+    <div class="detail-header">
+      <button class="back-btn" id="detail-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="detail-header-title" id="detail-header-title"></div>
+    </div>
+    <div class="detail-content" id="detail-content"></div>
+  </div>
+
+  <!-- ============ ADD SHEET ============ -->
+  <div class="overlay" id="add-overlay"></div>
+  <div class="sheet" id="add-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">新增食譜</div>
+    <div class="sheet-subtitle">貼文字或截圖，AI 幫你整理</div>
+    <textarea class="sheet-textarea" id="add-textarea" placeholder="貼上 IG 文字、YouTube 說明、或任何食譜描述…"></textarea>
+    <input type="file" id="add-file-input" accept="image/*" style="display:none">
+    <div class="file-preview" id="file-preview">
+      <img id="file-preview-img" src="" alt="">
+      <span id="file-preview-name"></span>
+    </div>
+    <div class="sheet-btn-row">
+      <button class="sheet-btn secondary" id="upload-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        上傳截圖
+      </button>
+      <button class="sheet-btn primary" id="parse-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5z"/></svg>
+        AI 解析並儲存
+      </button>
+    </div>
+    <div class="format-hints">
+      <div class="format-hint">・ IG / Threads 貼文文字</div>
+      <div class="format-hint">・ YouTube 食譜說明欄</div>
+      <div class="format-hint">・ 截圖直接上傳辨識</div>
+    </div>
+    <div class="status-bar" id="add-status"></div>
+  </div>
+
+  <!-- ============ SETTINGS SHEET ============ -->
+  <div class="overlay" id="settings-overlay"></div>
+  <div class="sheet settings-sheet" id="settings-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">設定</div>
+    <div class="sheet-subtitle">API 金鑰只會存在你的裝置上</div>
+
+    <div class="field-label">Claude API Key</div>
+    <input type="password" class="field-input" id="claude-key-input" placeholder="sk-ant-...">
+    <div class="field-hint">用於自動解析食譜文字 / 截圖。取得於 console.anthropic.com</div>
+
+    <div class="field-label">Google Client ID（選填，用於 Drive 同步）</div>
+    <input type="text" class="field-input" id="google-client-id-input" placeholder="xxxxxxx.apps.googleusercontent.com">
+    <div class="field-hint">需在 Google Cloud Console 建立 OAuth Client ID，並將此網址加入授權來源。</div>
+
+    <div class="sheet-btn-row">
+      <button class="sheet-btn secondary" id="settings-cancel">取消</button>
+      <button class="sheet-btn primary" id="settings-save">儲存</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= CONFIG ======================= */
+
+const CATEGORIES = {
+  '豬肉':    { bg:'#fde8d8', text:'#8b3a1a', sub:'#c47a5a', emoji:'🥩', type:'ingredient' },
+  '蔬菜':    { bg:'#d8f0e0', text:'#1a6b3a', sub:'#5a9a6a', emoji:'🥬', type:'ingredient' },
+  '海鮮':    { bg:'#d8eaf8', text:'#1a4a7a', sub:'#5a7aaa', emoji:'🦐', type:'ingredient' },
+  '蛋/豆腐': { bg:'#fef3d0', text:'#7a5a10', sub:'#aa8a40', emoji:'🥚', type:'ingredient' },
+  '雞肉':    { bg:'#eeddf8', text:'#5a2a7a', sub:'#8a5aaa', emoji:'🍗', type:'ingredient' },
+  '牛肉':    { bg:'#fde8d8', text:'#8b3a1a', sub:'#c47a5a', emoji:'🐄', type:'ingredient' },
+  '湯品':    { bg:'#fde8e8', text:'#7a1a1a', sub:'#aa5a5a', emoji:'🍲', type:'method' },
+  '快手菜':  { bg:'#d8f8f0', text:'#1a5a4a', sub:'#4a8a7a', emoji:'⚡', type:'method' },
+  '燉煮':    { bg:'#f8f0d8', text:'#6a4a1a', sub:'#9a7a4a', emoji:'🍯', type:'method' },
+  '涼拌':    { bg:'#e8d8f8', text:'#4a1a6a', sub:'#7a4a9a', emoji:'🥗', type:'method' },
+  '烘焙':    { bg:'#fde8d8', text:'#8b3a1a', sub:'#c47a5a', emoji:'🍞', type:'method' },
+  '炒':      { bg:'#fde8d8', text:'#8b3a1a', sub:'#c47a5a', emoji:'🍳', type:'method' },
+  '其他':    { bg:'#fde8d8', text:'#8b3a1a', sub:'#c47a5a', emoji:'🍽️', type:'both' },
+};
+const FALLBACK_CATEGORY = CATEGORIES['豬肉'];
+const INGREDIENT_OPTIONS = ['豬肉','雞肉','牛肉','海鮮','蛋/豆腐','蔬菜','其他'];
+const METHOD_OPTIONS = ['快手菜','燉煮','涼拌','湯品','烘焙','炒','其他'];
+
+const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
+const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
+const DRIVE_FILE_NAME = 'recipe-vault-data.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+function getCategoryStyle(name){
+  return CATEGORIES[name] || FALLBACK_CATEGORY;
+}
+
+/* ======================= STATE ======================= */
+
+const state = {
+  recipes: [],
+  view: 'home',
+  groupBy: 'ingredient',
+  currentCategory: null,
+  currentRecipeId: null,
+  searchQuery: '',
+  pendingImage: null, // {mimeType, base64}
+};
+
+let tokenClient = null;
+let driveAccessToken = null;
+
+/* ======================= STORAGE ======================= */
+
+function loadRecipes(){
+  try{
+    const raw = localStorage.getItem('rv_recipes');
+    const list = raw ? JSON.parse(raw) : [];
+    return list.map(migrateRecipe);
+  }catch(e){
+    console.error('Failed to load recipes', e);
+    return [];
+  }
+}
+
+function saveRecipes(){
+  localStorage.setItem('rv_recipes', JSON.stringify(state.recipes));
+}
+
+function migrateRecipe(r){
+  if(!r.category_ingredient){
+    r.category_ingredient = inferIngredientCategory(r);
+  }
+  if(!r.category_method){
+    r.category_method = inferMethodCategory(r);
+  }
+  if(!r.id) r.id = uuid();
+  if(!r.updated_at) r.updated_at = r.created_at || Date.now();
+  return r;
+}
+
+function inferIngredientCategory(r){
+  const hay = ((r.ingredients||[]).join(' ') + ' ' + (r.tags||[]).join(' ')).toLowerCase();
+  const map = [
+    ['蛋/豆腐', ['蛋','豆腐','egg','tofu']],
+    ['豬肉', ['豬','pork','培根','火腿']],
+    ['雞肉', ['雞','chicken']],
+    ['牛肉', ['牛','beef']],
+    ['海鮮', ['蝦','魚','蟹','花枝','章魚','蛤','shrimp','fish','seafood']],
+    ['蔬菜', ['菜','菇','蔬','vegetable']],
+  ];
+  for(const [cat, keys] of map){
+    if(keys.some(k=>hay.includes(k))) return cat;
+  }
+  return '其他';
+}
+
+function inferMethodCategory(r){
+  const hay = ((r.tags||[]).join(' ') + ' ' + (r.name||'')).toLowerCase();
+  const map = [
+    ['湯品', ['湯','soup']],
+    ['涼拌', ['涼拌','沙拉','salad']],
+    ['燉煮', ['燉','滷','braise','stew']],
+    ['快手菜', ['快手','簡單','10分','15分','快炒']],
+    ['烘焙', ['烤','烘焙','bake','蛋糕','麵包']],
+    ['炒', ['炒','stir']],
+  ];
+  for(const [cat, keys] of map){
+    if(keys.some(k=>hay.includes(k))) return cat;
+  }
+  if(typeof r.time === 'number' && r.time <= 15) return '快手菜';
+  return '其他';
+}
+
+function uuid(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
+    const r = Math.random()*16|0, v = c==='x' ? r : (r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+
+/* ======================= SETTINGS ======================= */
+
+function getClaudeKey(){ return localStorage.getItem('rv_claude_key') || ''; }
+function getGoogleClientId(){ return localStorage.getItem('rv_google_client_id') || ''; }
+
+/* ======================= RENDER: HOME ======================= */
+
+function renderHome(){
+  document.getElementById('recipe-count').textContent = state.recipes.length + ' 道料理';
+
+  const label = state.groupBy === 'ingredient' ? '依食材分類' : '依料理方式';
+  document.getElementById('section-label').textContent = label;
+
+  const grouped = {};
+  const q = state.searchQuery.trim().toLowerCase();
+  const visible = q ? state.recipes.filter(matchesSearch(q)) : state.recipes;
+
+  visible.forEach(r=>{
+    const cat = state.groupBy === 'ingredient' ? (r.category_ingredient || '其他') : (r.category_method || '其他');
+    grouped[cat] = (grouped[cat]||0) + 1;
+  });
+
+  const order = state.groupBy === 'ingredient' ? INGREDIENT_OPTIONS : METHOD_OPTIONS;
+  const grid = document.getElementById('category-grid');
+  grid.innerHTML = '';
+
+  const cats = order.filter(c=>grouped[c]);
+  if(cats.length === 0){
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' +
+      (state.recipes.length===0 ? '還沒有食譜，點右下角 + 新增第一道吧' : '找不到符合的食譜') + '</div>';
+    return;
+  }
+
+  cats.forEach(cat=>{
+    const style = getCategoryStyle(cat);
+    const btn = document.createElement('button');
+    btn.className = 'category-pill';
+    btn.style.background = style.bg;
+    btn.innerHTML =
+      '<span class="category-emoji">'+style.emoji+'</span>' +
+      '<span class="category-info">' +
+        '<div class="category-name" style="color:'+style.text+'">'+escapeHtml(cat)+'</div>' +
+        '<div class="category-count" style="color:'+style.sub+'">'+grouped[cat]+' 道</div>' +
+      '</span>';
+    btn.addEventListener('click', ()=> openCategory(cat));
+    grid.appendChild(btn);
+  });
+}
+
+function matchesSearch(q){
+  return function(r){
+    if((r.name||'').toLowerCase().includes(q)) return true;
+    if((r.ingredients||[]).some(i=>i.toLowerCase().includes(q))) return true;
+    return false;
+  };
+}
+
+/* ======================= RENDER: CATEGORY ======================= */
+
+function openCategory(cat){
+  state.currentCategory = cat;
+  state.view = 'category';
+  renderCategory();
+  switchView('view-category');
+}
+
+function renderCategory(){
+  const cat = state.currentCategory;
+  const style = getCategoryStyle(cat);
+  const field = state.groupBy === 'ingredient' ? 'category_ingredient' : 'category_method';
+  const q = state.searchQuery.trim().toLowerCase();
+
+  let list = state.recipes.filter(r => (r[field]||'其他') === cat);
+  if(q) list = list.filter(matchesSearch(q));
+
+  document.getElementById('cat-header-emoji').textContent = style.emoji;
+  document.getElementById('cat-header-title').textContent = cat;
+  document.getElementById('cat-header-count').textContent = list.length + ' 道';
+
+  const container = document.getElementById('recipe-list');
+  container.innerHTML = '';
+
+  if(list.length === 0){
+    container.innerHTML = '<div class="empty-state">這個分類還沒有食譜</div>';
+    return;
+  }
+
+  list.sort((a,b)=> (b.updated_at||0) - (a.updated_at||0));
+
+  list.forEach(r=>{
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    const ingredientsPreview = (r.ingredients||[]).slice(0,4).join('、');
+    const badge = sourceBadge(r.source);
+    card.innerHTML =
+      '<div class="recipe-icon" style="background:'+style.bg+'">'+style.emoji+'</div>' +
+      '<div class="recipe-body">' +
+        '<div class="recipe-title">'+escapeHtml(r.name||'未命名食譜')+'</div>' +
+        '<div class="recipe-ingredients">'+escapeHtml(ingredientsPreview)+'</div>' +
+        '<div class="recipe-meta">' +
+          (r.time ? '<span class="recipe-time">⏱ '+r.time+'分</span>' : '') +
+          badge +
+        '</div>' +
+      '</div>';
+    card.addEventListener('click', ()=> openDetail(r.id));
+    container.appendChild(card);
+  });
+}
+
+function sourceBadge(source){
+  if(!source) return '';
+  const s = (source.type||'').toLowerCase();
+  if(s === 'ig' || s === 'instagram') return '<span class="source-badge source-ig">IG</span>';
+  if(s === 'yt' || s === 'youtube') return '<span class="source-badge source-yt">YT</span>';
+  if(s === 'th' || s === 'threads') return '<span class="source-badge source-th">Th</span>';
+  return '';
+}
+
+/* ======================= RENDER: DETAIL ======================= */
+
+function openDetail(id){
+  state.currentRecipeId = id;
+  renderDetail();
+  document.getElementById('view-detail').classList.add('active');
+}
+
+function closeDetail(){
+  document.getElementById('view-detail').classList.remove('active');
+}
+
+function renderDetail(){
+  const r = state.recipes.find(x=>x.id === state.currentRecipeId);
+  if(!r) return;
+  const style = getCategoryStyle(r.category_ingredient || r.category_method || '其他');
+
+  document.getElementById('detail-header-title').textContent = r.name || '';
+
+  const tagsHtml = (r.tags||[]).map(t=>'<span class="tag-pill">'+escapeHtml(t)+'</span>').join('');
+  const ingredientsHtml = (r.ingredients||[]).map(i=>'<span class="ingredient-pill">'+escapeHtml(i)+'</span>').join('');
+  const stepsHtml = (r.steps||[]).map((s,i)=>
+    '<div class="step-item"><div class="step-num">'+(i+1)+'</div><div class="step-text">'+escapeHtml(s)+'</div></div>'
+  ).join('');
+
+  let html =
+    '<div class="detail-emoji">'+style.emoji+'</div>' +
+    '<div class="detail-title">'+escapeHtml(r.name||'未命名食譜')+'</div>' +
+    '<div class="detail-stats">' +
+      (r.time ? '<span>⏱ '+r.time+'分</span>' : '') +
+      (r.servings ? '<span>👥 '+escapeHtml(String(r.servings))+'人份</span>' : '') +
+    '</div>' +
+    (tagsHtml ? '<div class="tags-row">'+tagsHtml+'</div>' : '');
+
+  if(ingredientsHtml){
+    html += '<div class="detail-section"><div class="detail-section-title">食材</div><div class="ingredient-pills">'+ingredientsHtml+'</div></div>';
+  }
+  if(stepsHtml){
+    html += '<div class="detail-section"><div class="detail-section-title">步驟</div><div class="steps-list">'+stepsHtml+'</div></div>';
+  }
+  if(r.notes){
+    html += '<div class="detail-section"><div class="detail-section-title">備註</div><div class="note-block">'+escapeHtml(r.notes)+'</div></div>';
+  }
+  if(r.source && r.source.url){
+    html += '<div class="detail-section"><div class="detail-section-title">來源</div><a class="source-link" href="'+escapeAttr(r.source.url)+'" target="_blank" rel="noopener">'+escapeHtml(r.source.url)+'</a></div>';
+  }
+  html += '<button class="delete-btn" id="delete-recipe-btn">刪除食譜</button>';
+
+  document.getElementById('detail-content').innerHTML = html;
+  document.getElementById('delete-recipe-btn').addEventListener('click', ()=> deleteRecipe(r.id));
+}
+
+function deleteRecipe(id){
+  if(!confirm('確定要刪除這道食譜嗎？')) return;
+  state.recipes = state.recipes.filter(r=>r.id !== id);
+  saveRecipes();
+  closeDetail();
+  refreshCurrentView();
+  syncToDrive();
+}
+
+/* ======================= VIEW SWITCHING ======================= */
+
+function switchView(id){
+  document.querySelectorAll('#view-home, #view-category').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('fab-add').style.display = 'flex';
+}
+
+function refreshCurrentView(){
+  if(state.view === 'category' && state.currentCategory){
+    renderCategory();
+  }
+  renderHome();
+}
+
+function goHome(){
+  state.view = 'home';
+  switchView('view-home');
+}
+
+/* ======================= EVENTS: NAV ======================= */
+
+document.getElementById('toggle-ingredient').addEventListener('click', ()=> setGroupBy('ingredient'));
+document.getElementById('toggle-method').addEventListener('click', ()=> setGroupBy('method'));
+
+function setGroupBy(mode){
+  state.groupBy = mode;
+  document.getElementById('toggle-ingredient').classList.toggle('active', mode==='ingredient');
+  document.getElementById('toggle-method').classList.toggle('active', mode==='method');
+  renderHome();
+}
+
+document.getElementById('search-input').addEventListener('input', (e)=>{
+  state.searchQuery = e.target.value;
+  refreshCurrentView();
+});
+
+document.querySelectorAll('[data-back="home"]').forEach(btn=>{
+  btn.addEventListener('click', goHome);
+});
+
+document.getElementById('detail-back').addEventListener('click', closeDetail);
+
+document.getElementById('fab-add').addEventListener('click', openAddSheet);
+
+/* ======================= ADD SHEET ======================= */
+
+const addOverlay = document.getElementById('add-overlay');
+const addSheet = document.getElementById('add-sheet');
+
+function openAddSheet(){
+  document.getElementById('add-textarea').value = '';
+  clearFilePreview();
+  setAddStatus(null);
+  addOverlay.classList.add('active');
+  addSheet.classList.add('active');
+}
+
+function closeAddSheet(){
+  addOverlay.classList.remove('active');
+  addSheet.classList.remove('active');
+}
+
+addOverlay.addEventListener('click', closeAddSheet);
+
+document.getElementById('upload-btn').addEventListener('click', ()=>{
+  document.getElementById('add-file-input').click();
+});
+
+document.getElementById('add-file-input').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const dataUrl = reader.result;
+    const base64 = dataUrl.split(',')[1];
+    state.pendingImage = { mimeType: file.type, base64: base64 };
+    document.getElementById('file-preview-img').src = dataUrl;
+    document.getElementById('file-preview-name').textContent = file.name;
+    document.getElementById('file-preview').classList.add('active');
+  };
+  reader.readAsDataURL(file);
+});
+
+function clearFilePreview(){
+  state.pendingImage = null;
+  document.getElementById('file-preview').classList.remove('active');
+  document.getElementById('add-file-input').value = '';
+}
+
+function setAddStatus(kind, message){
+  const el = document.getElementById('add-status');
+  if(!kind){
+    el.className = 'status-bar';
+    el.innerHTML = '';
+    return;
+  }
+  el.className = 'status-bar active ' + kind;
+  if(kind === 'loading'){
+    el.innerHTML = '<div class="spinner"></div><span>'+escapeHtml(message)+'</span>';
+  }else{
+    el.innerHTML = '<span>'+escapeHtml(message)+'</span>';
+  }
+}
+
+document.getElementById('parse-btn').addEventListener('click', handleParseAndSave);
+
+async function handleParseAndSave(){
+  const text = document.getElementById('add-textarea').value.trim();
+  const image = state.pendingImage;
+
+  if(!text && !image){
+    setAddStatus('error', '請貼上文字或上傳截圖');
+    return;
+  }
+  const key = getClaudeKey();
+  if(!key){
+    setAddStatus('error', '請先在設定中輸入 Claude API Key');
+    return;
+  }
+
+  const parseBtn = document.getElementById('parse-btn');
+  parseBtn.disabled = true;
+  setAddStatus('loading', 'AI 解析中…');
+
+  try{
+    const recipe = await parseRecipeWithAI(text, image, key);
+    recipe.id = uuid();
+    recipe.created_at = Date.now();
+    recipe.updated_at = Date.now();
+    if(!recipe.category_ingredient) recipe.category_ingredient = inferIngredientCategory(recipe);
+    if(!recipe.category_method) recipe.category_method = inferMethodCategory(recipe);
+
+    state.recipes.unshift(recipe);
+    saveRecipes();
+    setAddStatus('success', '已儲存「'+(recipe.name||'新食譜')+'」');
+    refreshCurrentView();
+    syncToDrive();
+
+    setTimeout(()=>{
+      closeAddSheet();
+    }, 900);
+  }catch(err){
+    console.error(err);
+    setAddStatus('error', '解析失敗：' + (err.message || '請再試一次'));
+  }finally{
+    parseBtn.disabled = false;
+  }
+}
+
+/* ======================= CLAUDE API ======================= */
+
+const SYSTEM_PROMPT = `你是食譜整理助手。使用者會貼上 Instagram / Threads 貼文文字、YouTube 影片說明，或食譜截圖。
+請將內容整理成結構化 JSON，並且只回傳 JSON，不要有其他文字或 markdown 標記。
+
+JSON 格式：
+{
+  "name": "食譜名稱",
+  "ingredients": ["食材1 份量", "食材2 份量"],
+  "steps": ["步驟1", "步驟2"],
+  "time": 數字（預估烹調分鐘數，沒有就合理推估）,
+  "servings": 數字（人份，沒有就推估為 2）,
+  "tags": ["風格或口味標籤"],
+  "notes": "備註（沒有留空字串）",
+  "category_ingredient": "從以下選一個最符合的：豬肉、雞肉、牛肉、海鮮、蛋/豆腐、蔬菜、其他",
+  "category_method": "從以下選一個最符合的：快手菜、燉煮、涼拌、湯品、烘焙、炒、其他"
+}`;
+
+async function parseRecipeWithAI(text, image, apiKey){
+  const contentParts = [];
+  if(image){
+    contentParts.push({
+      type: 'image',
+      source: { type: 'base64', media_type: image.mimeType, data: image.base64 }
+    });
+  }
+  contentParts.push({
+    type: 'text',
+    text: text ? text : '請從這張截圖中提取食譜內容。'
+  });
+
+  const res = await fetch(CLAUDE_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: CLAUDE_MODEL,
+      max_tokens: 2000,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: contentParts }]
+    })
+  });
+
+  if(!res.ok){
+    const errBody = await res.text();
+    throw new Error('API 錯誤 ' + res.status + ': ' + errBody.slice(0,200));
+  }
+
+  const data = await res.json();
+  const rawText = (data.content||[]).map(c=>c.text||'').join('').trim();
+  const jsonStr = extractJson(rawText);
+  const parsed = JSON.parse(jsonStr);
+
+  return {
+    name: parsed.name || '未命名食譜',
+    ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
+    steps: Array.isArray(parsed.steps) ? parsed.steps : [],
+    time: typeof parsed.time === 'number' ? parsed.time : parseInt(parsed.time) || null,
+    servings: parsed.servings || null,
+    tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+    notes: parsed.notes || '',
+    category_ingredient: INGREDIENT_OPTIONS.includes(parsed.category_ingredient) ? parsed.category_ingredient : null,
+    category_method: METHOD_OPTIONS.includes(parsed.category_method) ? parsed.category_method : null,
+    source: detectSource(text)
+  };
+}
+
+function extractJson(str){
+  const start = str.indexOf('{');
+  const end = str.lastIndexOf('}');
+  if(start === -1 || end === -1) throw new Error('AI 回傳格式無法解析');
+  return str.slice(start, end+1);
+}
+
+function detectSource(text){
+  if(!text) return null;
+  if(/instagram\.com/i.test(text)) return { type:'ig', url: matchUrl(text) };
+  if(/threads\.net/i.test(text)) return { type:'th', url: matchUrl(text) };
+  if(/youtube\.com|youtu\.be/i.test(text)) return { type:'yt', url: matchUrl(text) };
+  return null;
+}
+function matchUrl(text){
+  const m = text.match(/https?:\/\/\S+/);
+  return m ? m[0] : null;
+}
+
+/* ======================= SETTINGS SHEET ======================= */
+
+const settingsOverlay = document.getElementById('settings-overlay');
+const settingsSheet = document.getElementById('settings-sheet');
+
+document.getElementById('settings-btn').addEventListener('click', ()=>{
+  document.getElementById('claude-key-input').value = getClaudeKey();
+  document.getElementById('google-client-id-input').value = getGoogleClientId();
+  settingsOverlay.classList.add('active');
+  settingsSheet.classList.add('active');
+});
+
+function closeSettings(){
+  settingsOverlay.classList.remove('active');
+  settingsSheet.classList.remove('active');
+}
+settingsOverlay.addEventListener('click', closeSettings);
+document.getElementById('settings-cancel').addEventListener('click', closeSettings);
+
+document.getElementById('settings-save').addEventListener('click', ()=>{
+  const key = document.getElementById('claude-key-input').value.trim();
+  const clientId = document.getElementById('google-client-id-input').value.trim();
+  localStorage.setItem('rv_claude_key', key);
+  const prevClientId = getGoogleClientId();
+  localStorage.setItem('rv_google_client_id', clientId);
+  closeSettings();
+  if(clientId && clientId !== prevClientId){
+    initGoogleAuth();
+  }
+});
+
+/* ======================= GOOGLE DRIVE SYNC ======================= */
+
+function initGoogleAuth(){
+  const clientId = getGoogleClientId();
+  if(!clientId || typeof google === 'undefined' || !google.accounts) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: DRIVE_SCOPE,
+    callback: async (resp)=>{
+      if(resp.error){
+        console.error('Google auth error', resp);
+        return;
+      }
+      driveAccessToken = resp.access_token;
+      sessionStorage.setItem('rv_drive_token', driveAccessToken);
+      setDriveConnected(true);
+      await syncFromDrive();
+    }
+  });
+}
+
+function setDriveConnected(connected){
+  const btn = document.getElementById('drive-btn');
+  const label = document.getElementById('drive-btn-text');
+  btn.classList.toggle('connected', connected);
+  label.textContent = connected ? '已連接 Drive' : '連接 Drive';
+}
+
+document.getElementById('drive-btn').addEventListener('click', ()=>{
+  if(driveAccessToken){
+    syncToDrive();
+    return;
+  }
+  if(!getGoogleClientId()){
+    document.getElementById('settings-btn').click();
+    return;
+  }
+  if(!tokenClient) initGoogleAuth();
+  if(tokenClient) tokenClient.requestAccessToken({ prompt: '' });
+});
+
+let driveFileId = localStorage.getItem('rv_drive_file_id') || null;
+
+async function driveFindFileId(){
+  if(driveFileId) return driveFileId;
+  const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' +
+    encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and trashed=false") + '&spaces=drive&fields=files(id,name)', {
+    headers: { Authorization: 'Bearer ' + driveAccessToken }
+  });
+  const data = await res.json();
+  if(data.files && data.files.length){
+    driveFileId = data.files[0].id;
+    localStorage.setItem('rv_drive_file_id', driveFileId);
+  }
+  return driveFileId;
+}
+
+async function syncFromDrive(){
+  try{
+    const id = await driveFindFileId();
+    if(!id) return;
+    const res = await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media', {
+      headers: { Authorization: 'Bearer ' + driveAccessToken }
+    });
+    if(!res.ok) return;
+    const remote = await res.json();
+    mergeRemoteRecipes(remote.recipes || []);
+    saveRecipes();
+    refreshCurrentView();
+  }catch(e){
+    console.error('Drive sync (down) failed', e);
+  }
+}
+
+function mergeRemoteRecipes(remoteList){
+  const byId = {};
+  state.recipes.forEach(r=> byId[r.id] = r);
+  remoteList.map(migrateRecipe).forEach(r=>{
+    const local = byId[r.id];
+    if(!local || (r.updated_at||0) > (local.updated_at||0)){
+      byId[r.id] = r;
+    }
+  });
+  state.recipes = Object.values(byId);
+}
+
+async function syncToDrive(){
+  if(!driveAccessToken) return;
+  try{
+    const id = await driveFindFileId();
+    const payload = JSON.stringify({ recipes: state.recipes, updated_at: Date.now() });
+    const blob = new Blob([payload], { type: 'application/json' });
+
+    if(id){
+      await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'application/json' },
+        body: blob
+      });
+    }else{
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify({ name: DRIVE_FILE_NAME })], { type:'application/json' }));
+      form.append('file', blob);
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + driveAccessToken },
+        body: form
+      });
+      const data = await res.json();
+      if(data.id){
+        driveFileId = data.id;
+        localStorage.setItem('rv_drive_file_id', driveFileId);
+      }
+    }
+  }catch(e){
+    console.error('Drive sync (up) failed', e);
+  }
+}
+
+/* ======================= UTIL ======================= */
+
+function escapeHtml(str){
+  return String(str==null?'':str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+/* ======================= INIT ======================= */
+
+function init(){
+  state.recipes = loadRecipes();
+  renderHome();
+
+  if(getGoogleClientId()){
+    const savedToken = sessionStorage.getItem('rv_drive_token');
+    if(savedToken){
+      driveAccessToken = savedToken;
+      setDriveConnected(true);
+    }
+    if(window.google && google.accounts){
+      initGoogleAuth();
+    }else{
+      window.addEventListener('load', initGoogleAuth);
+    }
+  }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW registration failed', e));
+  }
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
