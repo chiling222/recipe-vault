@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recipe-vault-v2';
+const CACHE_NAME = 'recipe-vault-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -41,9 +41,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (event.request.mode === 'navigate') {
-    // network-first for the HTML document itself, so deploys show up immediately
+    // network-first for the HTML document itself, so deploys show up immediately.
+    // cache: 'no-store' bypasses the browser's own HTTP cache (GitHub Pages sets a
+    // max-age on index.html, which would otherwise make this fetch() return a stale
+    // cached response instead of actually hitting the network).
     event.respondWith(
-      fetch(event.request).then((response) => {
+      fetch(event.request, { cache: 'no-store' }).then((response) => {
         const clone = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return response;
