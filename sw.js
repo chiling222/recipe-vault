@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recipe-vault-v1';
+const CACHE_NAME = 'recipe-vault-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -40,7 +40,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // cache-first for app shell / static assets
+  if (event.request.mode === 'navigate') {
+    // network-first for the HTML document itself, so deploys show up immediately
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
+      }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // cache-first for static assets (icons, manifest)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
