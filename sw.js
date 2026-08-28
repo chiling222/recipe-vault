@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
 });
 
 function isApiRequest(url) {
-  return url.hostname === 'api.anthropic.com' || url.hostname.endsWith('googleapis.com');
+  return url.hostname.endsWith('googleapis.com');
 }
 
 self.addEventListener('fetch', (event) => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   if (isApiRequest(url)) {
-    // network-first for API calls (Claude / Google Drive)
+    // network-first for API calls (Gemini / Google Drive)
     event.respondWith(
       fetch(event.request).catch(() => caches.match(event.request))
     );

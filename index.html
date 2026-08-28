@@ -373,9 +373,9 @@
     <div class="sheet-title">設定</div>
     <div class="sheet-subtitle">API 金鑰只會存在你的裝置上</div>
 
-    <div class="field-label">Claude API Key</div>
-    <input type="password" class="field-input" id="claude-key-input" placeholder="sk-ant-...">
-    <div class="field-hint">用於自動解析食譜文字 / 截圖。取得於 console.anthropic.com</div>
+    <div class="field-label">Gemini API Key</div>
+    <input type="password" class="field-input" id="gemini-key-input" placeholder="AIza...">
+    <div class="field-hint">用於自動解析食譜文字 / 截圖，有免費額度。取得於 aistudio.google.com/apikey</div>
 
     <div class="field-label">Google Client ID（選填，用於 Drive 同步）</div>
     <input type="text" class="field-input" id="google-client-id-input" placeholder="xxxxxxx.apps.googleusercontent.com">
@@ -414,8 +414,8 @@ const FALLBACK_CATEGORY = CATEGORIES['豬肉'];
 const INGREDIENT_OPTIONS = ['豬肉','雞肉','牛肉','海鮮','蛋/豆腐','蔬菜','其他'];
 const METHOD_OPTIONS = ['快手菜','燉煮','涼拌','湯品','烘焙','炒','其他'];
 
-const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
-const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
+const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
 const DRIVE_FILE_NAME = 'recipe-vault-data.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
@@ -509,7 +509,7 @@ function uuid(){
 
 /* ======================= SETTINGS ======================= */
 
-function getClaudeKey(){ return localStorage.getItem('rv_claude_key') || ''; }
+function getGeminiKey(){ return localStorage.getItem('rv_gemini_key') || ''; }
 function getGoogleClientId(){ return localStorage.getItem('rv_google_client_id') || ''; }
 
 /* ======================= RENDER: HOME ======================= */
@@ -801,9 +801,9 @@ async function handleParseAndSave(){
     setAddStatus('error', '請貼上文字或上傳截圖');
     return;
   }
-  const key = getClaudeKey();
+  const key = getGeminiKey();
   if(!key){
-    setAddStatus('error', '請先在設定中輸入 Claude API Key');
+    setAddStatus('error', '請先在設定中輸入 Gemini API Key');
     return;
   }
 
@@ -836,7 +836,7 @@ async function handleParseAndSave(){
   }
 }
 
-/* ======================= CLAUDE API ======================= */
+/* ======================= GEMINI API ======================= */
 
 const SYSTEM_PROMPT = `你是食譜整理助手。使用者會貼上 Instagram / Threads 貼文文字、YouTube 影片說明，或食譜截圖。
 請將內容整理成結構化 JSON，並且只回傳 JSON，不要有其他文字或 markdown 標記。
@@ -855,31 +855,26 @@ JSON 格式：
 }`;
 
 async function parseRecipeWithAI(text, image, apiKey){
-  const contentParts = [];
-  if(image){
-    contentParts.push({
-      type: 'image',
-      source: { type: 'base64', media_type: image.mimeType, data: image.base64 }
-    });
-  }
-  contentParts.push({
-    type: 'text',
+  const parts = [];
+  parts.push({
     text: text ? text : '請從這張截圖中提取食譜內容。'
   });
+  if(image){
+    parts.push({
+      inline_data: { mime_type: image.mimeType, data: image.base64 }
+    });
+  }
 
-  const res = await fetch(CLAUDE_API_URL, {
+  const res = await fetch(GEMINI_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
+      'x-goog-api-key': apiKey
     },
     body: JSON.stringify({
-      model: CLAUDE_MODEL,
-      max_tokens: 2000,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: contentParts }]
+      contents: [{ role: 'user', parts: parts }],
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      generationConfig: { responseMimeType: 'application/json' }
     })
   });
 
@@ -889,7 +884,7 @@ async function parseRecipeWithAI(text, image, apiKey){
   }
 
   const data = await res.json();
-  const rawText = (data.content||[]).map(c=>c.text||'').join('').trim();
+  const rawText = ((data.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
   const jsonStr = extractJson(rawText);
   const parsed = JSON.parse(jsonStr);
 
@@ -932,7 +927,7 @@ const settingsOverlay = document.getElementById('settings-overlay');
 const settingsSheet = document.getElementById('settings-sheet');
 
 document.getElementById('settings-btn').addEventListener('click', ()=>{
-  document.getElementById('claude-key-input').value = getClaudeKey();
+  document.getElementById('gemini-key-input').value = getGeminiKey();
   document.getElementById('google-client-id-input').value = getGoogleClientId();
   settingsOverlay.classList.add('active');
   settingsSheet.classList.add('active');
@@ -946,9 +941,9 @@ settingsOverlay.addEventListener('click', closeSettings);
 document.getElementById('settings-cancel').addEventListener('click', closeSettings);
 
 document.getElementById('settings-save').addEventListener('click', ()=>{
-  const key = document.getElementById('claude-key-input').value.trim();
+  const key = document.getElementById('gemini-key-input').value.trim();
   const clientId = document.getElementById('google-client-id-input').value.trim();
-  localStorage.setItem('rv_claude_key', key);
+  localStorage.setItem('rv_gemini_key', key);
   const prevClientId = getGoogleClientId();
   localStorage.setItem('rv_google_client_id', clientId);
   closeSettings();
