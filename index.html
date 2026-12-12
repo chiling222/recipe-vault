@@ -115,10 +115,10 @@
   /* ---------- FAB ---------- */
   .fab{
     position:fixed; right:calc(50% - 240px + 18px); bottom:24px;
-    width:38px; height:38px; border-radius:12px; border:none;
+    width:38px; height:38px; border-radius:12px; border:1px solid rgba(44,31,14,0.12);
     background:var(--text-main); color:var(--bg); font-size:22px;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 4px 14px rgba(44,31,14,0.25); z-index:15; line-height:1;
+    z-index:15; line-height:1;
   }
   @media (max-width:480px){
     .fab{right:18px;}
@@ -161,6 +161,7 @@
   .source-ig{background:#fde8d8; color:#8b3a1a;}
   .source-yt{background:#fde8e8; color:#8b1a1a;}
   .source-th{background:#f3ede3; color:#5a4a3a;}
+  .source-web{background:#f3ede3; color:#7a6650;}
 
   /* ---------- Detail view ---------- */
   #view-detail{
@@ -172,12 +173,29 @@
   #view-detail.active{transform:translate(-50%,0); visibility:visible;}
   .detail-header{
     position:sticky; top:0; background:var(--bg); z-index:5;
-    padding:16px; display:flex; align-items:center; gap:10px;
+    padding:14px 16px; display:flex; align-items:center; gap:8px;
+    border-bottom:0.5px solid transparent;
   }
-  .detail-header-title{font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .detail-content{padding:0 20px 40px;}
+  .detail-header-title{
+    font-size:15px; font-weight:600; flex:1; min-width:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .detail-header-actions{display:flex; align-items:center; gap:6px; flex-shrink:0;}
+  .detail-pill-btn{
+    border:none; border-radius:10px; padding:6px 10px;
+    background:var(--bg-secondary); color:var(--text-sub);
+    font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:4px;
+    white-space:nowrap; transition:background .15s ease, color .15s ease;
+  }
+  .detail-pill-btn.active{background:var(--text-main); color:var(--bg);}
+  .detail-pill-btn[hidden]{display:none;}
+  .detail-content{padding:4px 20px 44px;}
   .detail-emoji{font-size:48px; line-height:1;}
   .detail-title{font-size:24px; font-weight:700; margin-top:10px; line-height:1.3;}
+  .cook-stamp{
+    display:inline-flex; align-items:center; gap:4px; margin-top:6px;
+    font-size:11px; color:var(--text-faint);
+  }
   .detail-stats{display:flex; gap:14px; margin-top:10px; color:var(--text-sub); font-size:13px;}
   .detail-stats span{display:flex; align-items:center; gap:4px;}
   .tags-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
@@ -186,30 +204,73 @@
     padding:4px 9px; border-radius:8px;
   }
   .detail-section{margin-top:26px;}
+  .detail-section-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
   .detail-section-title{font-size:13px; font-weight:700; color:var(--text-main); margin-bottom:10px;}
+  .detail-section-header .detail-section-title{margin-bottom:0;}
+  .detail-section-hint{font-size:10px; color:var(--text-faint);}
   .ingredient-pills{display:flex; flex-wrap:wrap; gap:8px;}
   .ingredient-pill{
     background:var(--bg-secondary); color:var(--text-main); font-size:12px;
-    padding:6px 12px; border-radius:10px;
+    padding:6px 12px; border-radius:10px; border:none; text-align:left;
+    cursor:pointer; user-select:none; transition:opacity .15s ease;
   }
+  .ingredient-pill.checked{text-decoration:line-through; opacity:0.45;}
   .steps-list{display:flex; flex-direction:column; gap:14px;}
-  .step-item{display:flex; gap:10px; align-items:flex-start;}
+  .step-item{
+    display:flex; gap:10px; align-items:flex-start; cursor:pointer; user-select:none;
+    transition:opacity .15s ease;
+  }
+  .step-item.checked{opacity:0.45;}
+  .step-item.checked .step-text{text-decoration:line-through;}
   .step-num{
     width:20px; height:20px; border-radius:50%; background:var(--text-main); color:var(--bg);
     font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;
     flex-shrink:0; margin-top:1px;
   }
+  .step-item.checked .step-num{background:var(--text-faint);}
   .step-text{font-size:13px; line-height:1.6; color:var(--text-main);}
   .note-block{
     background:var(--bg-secondary); color:var(--text-sub); font-size:12px; line-height:1.6;
-    padding:12px 14px; border-radius:10px;
+    padding:12px 14px; border-radius:10px; white-space:pre-wrap;
   }
   .source-link{font-size:12px; color:#8b3a1a; word-break:break-all;}
+  .detail-bottom-actions{margin-top:34px; display:flex; flex-direction:column; gap:10px;}
+  .cooked-btn{
+    width:100%; padding:12px; background:#d8f0e0; color:#1a6b3a;
+    border:0.5px solid #b9dfc6; border-radius:8px; font-size:13px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .cooked-btn:active{opacity:0.85;}
   .delete-btn{
-    width:100%; margin-top:34px; padding:12px; background:transparent;
+    width:100%; padding:12px; background:transparent;
     border:1px solid #e8b8b8; border-radius:8px; color:#b23a3a; font-size:13px; font-weight:600;
   }
   .delete-btn:active{background:#fde8e8;}
+
+  /* ---------- Detail edit form ---------- */
+  .edit-form{display:flex; flex-direction:column; gap:14px; padding-top:4px;}
+  .edit-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .edit-field label{
+    display:block; font-size:11px; font-weight:600; color:var(--text-sub); margin-bottom:5px;
+  }
+  .edit-input, .edit-select, .edit-textarea{
+    width:100%; background:var(--card); border:0.5px solid var(--border); border-radius:8px;
+    padding:10px 12px; font-size:13px; color:var(--text-main); outline:none; font-family:inherit;
+  }
+  .edit-select{
+    appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a6650' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center; padding-right:28px;
+  }
+  .edit-textarea{min-height:110px; line-height:1.55; resize:vertical;}
+  .edit-textarea.short{min-height:74px;}
+  .edit-hint{font-size:10px; color:var(--text-faint); margin-top:4px;}
+  .edit-actions{display:flex; gap:10px; margin-top:6px;}
+  .edit-error{
+    background:#fde8e8; color:#7a1a1a; font-size:12px; padding:9px 12px;
+    border-radius:8px; display:none;
+  }
+  .edit-error.active{display:block;}
 
   /* ---------- Add sheet ---------- */
   .overlay{
@@ -232,12 +293,43 @@
     border-radius:10px; padding:12px; font-size:13px; color:var(--text-main); outline:none; resize:vertical;
   }
   .sheet-textarea::placeholder{color:var(--text-placeholder);}
+  .detect-badge{
+    margin-top:8px; display:none; align-items:center; gap:6px;
+    font-size:11px; font-weight:600; padding:6px 10px; border-radius:8px;
+    background:var(--bg-secondary); color:var(--text-sub);
+  }
+  .detect-badge.active{display:flex;}
+  .detect-badge.yt{background:#fde8e8; color:#8b1a1a;}
+  .detect-badge.web{background:#d8eaf8; color:#1a4a7a;}
   .file-preview{
     margin-top:10px; display:none; align-items:center; gap:8px; font-size:11px; color:var(--text-sub);
     background:var(--bg-secondary); padding:8px 10px; border-radius:8px;
   }
-  .file-preview img{width:32px; height:32px; object-fit:cover; border-radius:6px;}
+  .file-preview img{width:32px; height:32px; object-fit:cover; border-radius:6px; flex-shrink:0;}
+  .file-preview-video-icon{
+    width:32px; height:32px; border-radius:6px; background:var(--card); border:0.5px solid var(--border);
+    display:none; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+  }
+  .file-preview-meta{flex:1; min-width:0;}
+  .file-preview-name{
+    display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    color:var(--text-main); font-weight:600;
+  }
+  .file-preview-sub{display:block; font-size:10px; color:var(--text-faint); margin-top:1px;}
+  .file-clear-btn{
+    border:none; background:transparent; color:var(--text-faint); font-size:16px;
+    line-height:1; padding:4px; flex-shrink:0;
+  }
   .file-preview.active{display:flex;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%, 16px);
+    background:var(--text-main); color:var(--bg); font-size:12px; font-weight:600;
+    padding:9px 16px; border-radius:10px; z-index:90; opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; max-width:90%; text-align:center;
+  }
+  .toast.active{opacity:1; transform:translate(-50%, 0);}
   .sheet-btn-row{display:flex; gap:10px; margin-top:14px;}
   .sheet-btn{
     flex:1; border:none; border-radius:8px; padding:12px 0; font-size:12px; font-weight:700;
@@ -328,10 +420,16 @@
   <!-- ============ VIEW: DETAIL (slide-in) ============ -->
   <div id="view-detail" class="view">
     <div class="detail-header">
-      <button class="back-btn" id="detail-back">
+      <button class="back-btn" id="detail-back" aria-label="返回">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="detail-header-title" id="detail-header-title"></div>
+      <div class="detail-header-actions" id="detail-header-actions">
+        <button class="detail-pill-btn" id="wake-lock-btn" hidden>
+          <span>🍳</span><span>常亮</span>
+        </button>
+        <button class="detail-pill-btn" id="detail-edit-btn">編輯</button>
+      </div>
     </div>
     <div class="detail-content" id="detail-content"></div>
   </div>
@@ -341,17 +439,23 @@
   <div class="sheet" id="add-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-title">新增食譜</div>
-    <div class="sheet-subtitle">貼文字或截圖，AI 幫你整理</div>
-    <textarea class="sheet-textarea" id="add-textarea" placeholder="貼上 IG 文字、YouTube 說明、或任何食譜描述…"></textarea>
-    <input type="file" id="add-file-input" accept="image/*" style="display:none">
+    <div class="sheet-subtitle">貼連結、文字或上傳截圖／短片，AI 幫你整理</div>
+    <textarea class="sheet-textarea" id="add-textarea" placeholder="貼上 YouTube 連結、食譜網頁網址、IG / Threads 文字，或任何食譜描述…"></textarea>
+    <div class="detect-badge" id="add-detect-badge"></div>
+    <input type="file" id="add-file-input" accept="image/*,video/*" style="display:none">
     <div class="file-preview" id="file-preview">
       <img id="file-preview-img" src="" alt="">
-      <span id="file-preview-name"></span>
+      <div class="file-preview-video-icon" id="file-preview-video-icon">🎬</div>
+      <div class="file-preview-meta">
+        <span class="file-preview-name" id="file-preview-name"></span>
+        <span class="file-preview-sub" id="file-preview-sub"></span>
+      </div>
+      <button type="button" class="file-clear-btn" id="file-clear-btn" aria-label="移除檔案">×</button>
     </div>
     <div class="sheet-btn-row">
       <button class="sheet-btn secondary" id="upload-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        上傳截圖
+        上傳截圖 / 短片
       </button>
       <button class="sheet-btn primary" id="parse-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5z"/></svg>
@@ -359,9 +463,9 @@
       </button>
     </div>
     <div class="format-hints">
-      <div class="format-hint">・ IG / Threads 貼文文字</div>
-      <div class="format-hint">・ YouTube 食譜說明欄</div>
-      <div class="format-hint">・ 截圖直接上傳辨識</div>
+      <div class="format-hint">・ YouTube 影片 / Shorts 連結直接解析</div>
+      <div class="format-hint">・ 一般食譜網頁網址自動擷取</div>
+      <div class="format-hint">・ IG / Threads 貼文文字、截圖或短影片（≤ 50MB）</div>
     </div>
     <div class="status-bar" id="add-status"></div>
   </div>
@@ -386,6 +490,8 @@
       <button class="sheet-btn primary" id="settings-save">儲存</button>
     </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </div>
 
@@ -413,11 +519,20 @@ const CATEGORIES = {
 const FALLBACK_CATEGORY = CATEGORIES['豬肉'];
 const INGREDIENT_OPTIONS = ['豬肉','雞肉','牛肉','海鮮','蛋/豆腐','蔬菜','其他'];
 const METHOD_OPTIONS = ['快手菜','燉煮','涼拌','湯品','烘焙','炒','其他'];
+const SHOPPING_CATEGORIES = ['生鮮蔬果','肉品海鮮','蛋奶豆腐','乾貨調味','其他'];
 
 const GEMINI_MODEL = 'gemini-3.6-flash';
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
+const GEMINI_FILES_UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=multipart';
+const GEMINI_FILES_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/';
+const MAX_INLINE_VIDEO_BYTES = 15 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
 const DRIVE_FILE_NAME = 'recipe-vault-data.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+const YOUTUBE_URL_RE = /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?[^\s]*v=[\w-]+[^\s]*|shorts\/[\w-]+[^\s]*)|youtu\.be\/[\w-]+[^\s]*)/i;
+const SINGLE_URL_RE = /^https?:\/\/[^\s]+$/i;
 
 function getCategoryStyle(name){
   return CATEGORIES[name] || FALLBACK_CATEGORY;
@@ -426,45 +541,145 @@ function getCategoryStyle(name){
 /* ======================= STATE ======================= */
 
 const state = {
+  schema_version: 2,
   recipes: [],
+  meal_plan: [],
+  shopping_list: [],
+  vaultLoaded: false,
   view: 'home',
   groupBy: 'ingredient',
   currentCategory: null,
   currentRecipeId: null,
+  detailEditing: false,
+  detailCheckedIngredients: new Set(),
+  detailCheckedSteps: new Set(),
   searchQuery: '',
-  pendingImage: null, // {mimeType, base64}
+  pendingMedia: null, // { kind:'image'|'video', file, name, size, mimeType, base64? }
 };
 
 let tokenClient = null;
 let driveAccessToken = null;
+let driveReadyToPush = false;
+let wakeLockWanted = false;
+let wakeLockSentinel = null;
+let toastTimer = null;
 
-/* ======================= STORAGE ======================= */
+/* ======================= STORAGE & MIGRATION ======================= */
 
-function loadRecipes(){
+function normalizeVaultData(raw){
+  if(Array.isArray(raw)){
+    return {
+      schema_version: 2,
+      recipes: raw.filter(Boolean).map(migrateRecipe),
+      meal_plan: [],
+      shopping_list: [],
+    };
+  }
+  if(raw && typeof raw === 'object'){
+    const out = Object.assign({}, raw);
+    out.schema_version = Math.max(Number(raw.schema_version) || 0, 2);
+    out.recipes = Array.isArray(raw.recipes) ? raw.recipes.filter(Boolean).map(migrateRecipe) : [];
+    out.meal_plan = Array.isArray(raw.meal_plan) ? raw.meal_plan : [];
+    out.shopping_list = Array.isArray(raw.shopping_list) ? raw.shopping_list : [];
+    return out;
+  }
+  return {
+    schema_version: 2,
+    recipes: [],
+    meal_plan: [],
+    shopping_list: [],
+  };
+}
+
+function normalizeStructuredIngredients(list){
+  if(!Array.isArray(list)) return undefined;
+  const result = [];
+  list.forEach(item=>{
+    if(!item || typeof item !== 'object') return;
+    const name = String(item.name || '').trim();
+    if(!name) return;
+    let amount = null;
+    if(typeof item.amount === 'number' && Number.isFinite(item.amount)){
+      amount = item.amount;
+    }else if(typeof item.amount === 'string' && item.amount.trim() !== ''){
+      const parsed = Number(item.amount.trim());
+      if(Number.isFinite(parsed)) amount = parsed;
+    }
+    const unit = String(item.unit || '').trim();
+    const category = SHOPPING_CATEGORIES.includes(item.category) ? item.category : '其他';
+    result.push({ name, amount, unit, category });
+  });
+  return result.length ? result : undefined;
+}
+
+function formatStructuredIngredient(item){
+  if(!item) return '';
+  if(item.amount !== null && item.amount !== undefined){
+    return item.name + ' ' + item.amount + (item.unit || '');
+  }
+  return item.unit ? (item.name + ' ' + item.unit) : item.name;
+}
+
+function loadVault(){
   try{
-    const raw = localStorage.getItem('rv_recipes');
-    const list = raw ? JSON.parse(raw) : [];
-    return list.map(migrateRecipe);
+    const rawStr = localStorage.getItem('rv_recipes');
+    if(!rawStr){
+      state.vaultLoaded = true;
+      return normalizeVaultData([]);
+    }
+    const parsed = JSON.parse(rawStr);
+    const vault = normalizeVaultData(parsed);
+    state.vaultLoaded = true;
+    // Persist migrated v2 wrapper if legacy array or missing schema_version
+    if(Array.isArray(parsed) || !parsed || Number(parsed.schema_version) < 2){
+      try{
+        localStorage.setItem('rv_recipes', JSON.stringify(Object.assign({}, vault, { updated_at: Date.now() })));
+      }catch(e){}
+    }
+    return vault;
   }catch(e){
-    console.error('Failed to load recipes', e);
-    return [];
+    console.error('Failed to load vault', e);
+    state.vaultLoaded = false;
+    return normalizeVaultData([]);
   }
 }
 
-function saveRecipes(){
-  localStorage.setItem('rv_recipes', JSON.stringify(state.recipes));
+function buildVaultPayload(){
+  return {
+    schema_version: 2,
+    recipes: state.recipes,
+    meal_plan: state.meal_plan,
+    shopping_list: state.shopping_list,
+    updated_at: Date.now()
+  };
+}
+
+function saveVault(){
+  if(!state.vaultLoaded) return;
+  localStorage.setItem('rv_recipes', JSON.stringify(buildVaultPayload()));
 }
 
 function migrateRecipe(r){
-  if(!r.category_ingredient){
-    r.category_ingredient = inferIngredientCategory(r);
+  const copy = Object.assign({}, r);
+  if(!copy.category_ingredient){
+    copy.category_ingredient = inferIngredientCategory(copy);
   }
-  if(!r.category_method){
-    r.category_method = inferMethodCategory(r);
+  if(!copy.category_method){
+    copy.category_method = inferMethodCategory(copy);
   }
-  if(!r.id) r.id = uuid();
-  if(!r.updated_at) r.updated_at = r.created_at || Date.now();
-  return r;
+  if(!copy.id) copy.id = uuid();
+  if(!copy.updated_at) copy.updated_at = copy.created_at || Date.now();
+  copy.cook_count = (typeof copy.cook_count === 'number' && Number.isFinite(copy.cook_count) && copy.cook_count >= 0)
+    ? Math.floor(copy.cook_count) : 0;
+  copy.last_cooked_at = (typeof copy.last_cooked_at === 'string' && copy.last_cooked_at.trim())
+    ? copy.last_cooked_at.trim() : null;
+  const structured = normalizeStructuredIngredients(copy.ingredients_structured);
+  if(structured){
+    copy.ingredients_structured = structured;
+  }else{
+    delete copy.ingredients_structured;
+  }
+  return copy;
 }
 
 function inferIngredientCategory(r){
@@ -622,37 +837,151 @@ function sourceBadge(source){
   if(s === 'ig' || s === 'instagram') return '<span class="source-badge source-ig">IG</span>';
   if(s === 'yt' || s === 'youtube') return '<span class="source-badge source-yt">YT</span>';
   if(s === 'th' || s === 'threads') return '<span class="source-badge source-th">Th</span>';
+  if(s === 'web') return '<span class="source-badge source-web">網頁</span>';
   return '';
 }
+
+/* ======================= WAKE LOCK ======================= */
+
+const wakeLockBtn = document.getElementById('wake-lock-btn');
+const detailEditBtn = document.getElementById('detail-edit-btn');
+
+function isWakeLockSupported(){
+  return typeof navigator !== 'undefined' && 'wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function';
+}
+
+function updateDetailHeaderControls(){
+  if(state.detailEditing){
+    wakeLockBtn.hidden = true;
+    detailEditBtn.hidden = true;
+    return;
+  }
+  detailEditBtn.hidden = false;
+  if(!isWakeLockSupported()){
+    wakeLockBtn.hidden = true;
+  }else{
+    wakeLockBtn.hidden = false;
+    wakeLockBtn.classList.toggle('active', Boolean(wakeLockSentinel));
+  }
+}
+
+async function acquireWakeLock(silent){
+  if(!isWakeLockSupported()) return false;
+  try{
+    if(wakeLockSentinel) return true;
+    const sentinel = await navigator.wakeLock.request('screen');
+    wakeLockSentinel = sentinel;
+    sentinel.addEventListener('release', ()=>{
+      if(wakeLockSentinel === sentinel){
+        wakeLockSentinel = null;
+        updateDetailHeaderControls();
+      }
+    });
+    updateDetailHeaderControls();
+    if(!silent) showToast('已開啟螢幕常亮');
+    return true;
+  }catch(err){
+    console.warn('Wake Lock request failed', err);
+    wakeLockSentinel = null;
+    wakeLockWanted = false;
+    updateDetailHeaderControls();
+    if(!silent) showToast('目前無法啟用螢幕常亮');
+    return false;
+  }
+}
+
+async function releaseWakeLock(silent){
+  wakeLockWanted = false;
+  const sentinel = wakeLockSentinel;
+  wakeLockSentinel = null;
+  updateDetailHeaderControls();
+  if(sentinel){
+    try{ await sentinel.release(); }catch(e){}
+    if(!silent) showToast('已關閉螢幕常亮');
+  }
+}
+
+wakeLockBtn.addEventListener('click', ()=>{
+  if(wakeLockSentinel || wakeLockWanted){
+    releaseWakeLock(false);
+  }else{
+    wakeLockWanted = true;
+    acquireWakeLock(false);
+  }
+});
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && wakeLockWanted && document.getElementById('view-detail').classList.contains('active')){
+    acquireWakeLock(true);
+  }
+});
+
+detailEditBtn.addEventListener('click', ()=>{
+  if(!state.currentRecipeId) return;
+  state.detailEditing = true;
+  renderDetail();
+});
 
 /* ======================= RENDER: DETAIL ======================= */
 
 function openDetail(id){
   state.currentRecipeId = id;
+  state.detailEditing = false;
+  state.detailCheckedIngredients.clear();
+  state.detailCheckedSteps.clear();
   renderDetail();
-  document.getElementById('view-detail').classList.add('active');
+  const detailEl = document.getElementById('view-detail');
+  detailEl.scrollTop = 0;
+  detailEl.classList.add('active');
 }
 
 function closeDetail(){
+  state.detailEditing = false;
+  state.detailCheckedIngredients.clear();
+  state.detailCheckedSteps.clear();
+  releaseWakeLock(true);
   document.getElementById('view-detail').classList.remove('active');
 }
 
 function renderDetail(){
   const r = state.recipes.find(x=>x.id === state.currentRecipeId);
   if(!r) return;
-  const style = getCategoryStyle(r.category_ingredient || r.category_method || '其他');
+  updateDetailHeaderControls();
 
+  if(state.detailEditing){
+    document.getElementById('detail-header-title').textContent = '編輯食譜';
+    renderDetailEditForm(r);
+    return;
+  }
+
+  const style = getCategoryStyle(r.category_ingredient || r.category_method || '其他');
   document.getElementById('detail-header-title').textContent = r.name || '';
 
+  const ingredientList = (Array.isArray(r.ingredients) && r.ingredients.length)
+    ? r.ingredients
+    : (Array.isArray(r.ingredients_structured) ? r.ingredients_structured.map(formatStructuredIngredient) : []);
+
   const tagsHtml = (r.tags||[]).map(t=>'<span class="tag-pill">'+escapeHtml(t)+'</span>').join('');
-  const ingredientsHtml = (r.ingredients||[]).map(i=>'<span class="ingredient-pill">'+escapeHtml(i)+'</span>').join('');
-  const stepsHtml = (r.steps||[]).map((s,i)=>
-    '<div class="step-item"><div class="step-num">'+(i+1)+'</div><div class="step-text">'+escapeHtml(s)+'</div></div>'
-  ).join('');
+  const ingredientsHtml = ingredientList.map((ing, idx)=>{
+    const checked = state.detailCheckedIngredients.has(idx) ? ' checked' : '';
+    return '<button type="button" class="ingredient-pill'+checked+'" data-ing-idx="'+idx+'">'+escapeHtml(ing)+'</button>';
+  }).join('');
+  const stepsHtml = (r.steps||[]).map((s, idx)=>{
+    const checked = state.detailCheckedSteps.has(idx) ? ' checked' : '';
+    return '<div class="step-item'+checked+'" data-step-idx="'+idx+'" role="button" tabindex="0">' +
+      '<div class="step-num">'+(idx+1)+'</div>' +
+      '<div class="step-text">'+escapeHtml(s)+'</div>' +
+    '</div>';
+  }).join('');
+
+  const cookStampText = r.cook_count > 0
+    ? ('煮過 ' + r.cook_count + ' 次' + (r.last_cooked_at ? '・上次 ' + r.last_cooked_at : ''))
+    : '';
 
   let html =
     '<div class="detail-emoji">'+style.emoji+'</div>' +
     '<div class="detail-title">'+escapeHtml(r.name||'未命名食譜')+'</div>' +
+    (cookStampText ? '<div class="cook-stamp">✓ '+escapeHtml(cookStampText)+'</div>' : '') +
     '<div class="detail-stats">' +
       (r.time ? '<span>⏱ '+r.time+'分</span>' : '') +
       (r.servings ? '<span>👥 '+escapeHtml(String(r.servings))+'人份</span>' : '') +
@@ -660,10 +989,16 @@ function renderDetail(){
     (tagsHtml ? '<div class="tags-row">'+tagsHtml+'</div>' : '');
 
   if(ingredientsHtml){
-    html += '<div class="detail-section"><div class="detail-section-title">食材</div><div class="ingredient-pills">'+ingredientsHtml+'</div></div>';
+    html += '<div class="detail-section">' +
+      '<div class="detail-section-header"><div class="detail-section-title">食材</div><span class="detail-section-hint">點擊可打勾</span></div>' +
+      '<div class="ingredient-pills">'+ingredientsHtml+'</div>' +
+    '</div>';
   }
   if(stepsHtml){
-    html += '<div class="detail-section"><div class="detail-section-title">步驟</div><div class="steps-list">'+stepsHtml+'</div></div>';
+    html += '<div class="detail-section">' +
+      '<div class="detail-section-header"><div class="detail-section-title">步驟</div><span class="detail-section-hint">點擊可打勾</span></div>' +
+      '<div class="steps-list">'+stepsHtml+'</div>' +
+    '</div>';
   }
   if(r.notes){
     html += '<div class="detail-section"><div class="detail-section-title">備註</div><div class="note-block">'+escapeHtml(r.notes)+'</div></div>';
@@ -671,19 +1006,202 @@ function renderDetail(){
   if(r.source && r.source.url){
     html += '<div class="detail-section"><div class="detail-section-title">來源</div><a class="source-link" href="'+escapeAttr(r.source.url)+'" target="_blank" rel="noopener">'+escapeHtml(r.source.url)+'</a></div>';
   }
-  html += '<button class="delete-btn" id="delete-recipe-btn">刪除食譜</button>';
+  html += '<div class="detail-bottom-actions">' +
+    '<button type="button" class="cooked-btn" id="cooked-recipe-btn">✓ 今天煮了這道</button>' +
+    '<button type="button" class="delete-btn" id="delete-recipe-btn">刪除食譜</button>' +
+  '</div>';
+
+  const container = document.getElementById('detail-content');
+  container.innerHTML = html;
+
+  container.querySelectorAll('[data-ing-idx]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const idx = Number(el.dataset.ingIdx);
+      if(state.detailCheckedIngredients.has(idx)){
+        state.detailCheckedIngredients.delete(idx);
+        el.classList.remove('checked');
+      }else{
+        state.detailCheckedIngredients.add(idx);
+        el.classList.add('checked');
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-step-idx]').forEach(el=>{
+    const toggle = ()=>{
+      const idx = Number(el.dataset.stepIdx);
+      if(state.detailCheckedSteps.has(idx)){
+        state.detailCheckedSteps.delete(idx);
+        el.classList.remove('checked');
+      }else{
+        state.detailCheckedSteps.add(idx);
+        el.classList.add('checked');
+      }
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+  });
+
+  document.getElementById('cooked-recipe-btn').addEventListener('click', ()=> markCookedToday(r.id));
+  document.getElementById('delete-recipe-btn').addEventListener('click', ()=> deleteRecipe(r.id));
+}
+
+function renderDetailEditForm(r){
+  const ingOptionsHtml = INGREDIENT_OPTIONS.map(opt=>
+    '<option value="'+escapeAttr(opt)+'"'+(r.category_ingredient===opt?' selected':'')+'>'+escapeHtml(opt)+'</option>'
+  ).join('');
+  const methodOptionsHtml = METHOD_OPTIONS.map(opt=>
+    '<option value="'+escapeAttr(opt)+'"'+(r.category_method===opt?' selected':'')+'>'+escapeHtml(opt)+'</option>'
+  ).join('');
+  const ingredientsText = (Array.isArray(r.ingredients) && r.ingredients.length
+    ? r.ingredients
+    : (Array.isArray(r.ingredients_structured) ? r.ingredients_structured.map(formatStructuredIngredient) : [])
+  ).join('\n');
+  const stepsText = (r.steps || []).join('\n');
+  const sourceUrl = (r.source && r.source.url) ? r.source.url : '';
+
+  const html =
+    '<form class="edit-form" id="detail-edit-form" novalidate>' +
+      '<div class="edit-error" id="edit-error"></div>' +
+      '<div class="edit-field">' +
+        '<label for="edit-name">食譜名稱</label>' +
+        '<input type="text" class="edit-input" id="edit-name" value="'+escapeAttr(r.name||'')+'" placeholder="輸入食譜名稱">' +
+      '</div>' +
+      '<div class="edit-row">' +
+        '<div class="edit-field">' +
+          '<label for="edit-time">烹調時間（分）</label>' +
+          '<input type="number" min="0" inputmode="numeric" class="edit-input" id="edit-time" value="'+escapeAttr(r.time!=null?String(r.time):'')+'" placeholder="例：20">' +
+        '</div>' +
+        '<div class="edit-field">' +
+          '<label for="edit-servings">人份</label>' +
+          '<input type="number" min="1" inputmode="numeric" class="edit-input" id="edit-servings" value="'+escapeAttr(r.servings!=null?String(r.servings):'')+'" placeholder="例：2">' +
+        '</div>' +
+      '</div>' +
+      '<div class="edit-row">' +
+        '<div class="edit-field">' +
+          '<label for="edit-cat-ingredient">食材分類</label>' +
+          '<select class="edit-select" id="edit-cat-ingredient">'+ingOptionsHtml+'</select>' +
+        '</div>' +
+        '<div class="edit-field">' +
+          '<label for="edit-cat-method">料理方式</label>' +
+          '<select class="edit-select" id="edit-cat-method">'+methodOptionsHtml+'</select>' +
+        '</div>' +
+      '</div>' +
+      '<div class="edit-field">' +
+        '<label for="edit-ingredients">食材列表</label>' +
+        '<textarea class="edit-textarea" id="edit-ingredients" placeholder="每行一項食材，例：豬五花 300g">'+escapeHtml(ingredientsText)+'</textarea>' +
+        '<div class="edit-hint">每行一項食材</div>' +
+      '</div>' +
+      '<div class="edit-field">' +
+        '<label for="edit-steps">步驟列表</label>' +
+        '<textarea class="edit-textarea" id="edit-steps" placeholder="每行一個步驟">'+escapeHtml(stepsText)+'</textarea>' +
+        '<div class="edit-hint">每行一個步驟</div>' +
+      '</div>' +
+      '<div class="edit-field">' +
+        '<label for="edit-notes">備註</label>' +
+        '<textarea class="edit-textarea short" id="edit-notes" placeholder="小撇步或調整紀錄…">'+escapeHtml(r.notes||'')+'</textarea>' +
+      '</div>' +
+      '<div class="edit-field">' +
+        '<label for="edit-source">來源連結</label>' +
+        '<input type="url" class="edit-input" id="edit-source" value="'+escapeAttr(sourceUrl)+'" placeholder="https://...">' +
+      '</div>' +
+      '<div class="edit-actions">' +
+        '<button type="button" class="sheet-btn secondary" id="edit-cancel-btn">取消</button>' +
+        '<button type="submit" class="sheet-btn primary" id="edit-save-btn">儲存</button>' +
+      '</div>' +
+    '</form>';
 
   document.getElementById('detail-content').innerHTML = html;
-  document.getElementById('delete-recipe-btn').addEventListener('click', ()=> deleteRecipe(r.id));
+
+  document.getElementById('edit-cancel-btn').addEventListener('click', ()=>{
+    state.detailEditing = false;
+    renderDetail();
+  });
+
+  document.getElementById('detail-edit-form').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    saveDetailEdit(r.id);
+  });
+}
+
+function saveDetailEdit(id){
+  const r = state.recipes.find(x=>x.id === id);
+  if(!r) return;
+
+  const name = document.getElementById('edit-name').value.trim();
+  const errEl = document.getElementById('edit-error');
+  if(!name){
+    errEl.textContent = '請輸入食譜名稱';
+    errEl.classList.add('active');
+    return;
+  }
+  errEl.classList.remove('active');
+
+  const timeRaw = document.getElementById('edit-time').value.trim();
+  const servingsRaw = document.getElementById('edit-servings').value.trim();
+  const catIngredient = document.getElementById('edit-cat-ingredient').value;
+  const catMethod = document.getElementById('edit-cat-method').value;
+  const newIngredients = document.getElementById('edit-ingredients').value
+    .split('\n').map(s=>s.trim()).filter(Boolean);
+  const newSteps = document.getElementById('edit-steps').value
+    .split('\n').map(s=>s.trim()).filter(Boolean);
+  const notes = document.getElementById('edit-notes').value.trim();
+  const sourceUrl = document.getElementById('edit-source').value.trim();
+
+  const oldIngredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+  const ingredientsChanged = oldIngredients.length !== newIngredients.length ||
+    oldIngredients.some((val, i)=> val !== newIngredients[i]);
+
+  r.name = name;
+  r.time = timeRaw === '' ? null : (parseInt(timeRaw, 10) || null);
+  r.servings = servingsRaw === '' ? null : (parseInt(servingsRaw, 10) || null);
+  r.category_ingredient = INGREDIENT_OPTIONS.includes(catIngredient) ? catIngredient : '其他';
+  r.category_method = METHOD_OPTIONS.includes(catMethod) ? catMethod : '其他';
+  r.ingredients = newIngredients;
+  if(ingredientsChanged){
+    delete r.ingredients_structured;
+  }
+  r.steps = newSteps;
+  r.notes = notes;
+  r.source = sourceUrl ? detectSource(sourceUrl, true) : null;
+  r.updated_at = Date.now();
+
+  saveVault();
+  state.detailEditing = false;
+  renderDetail();
+  refreshCurrentView();
+  syncToDrive();
+  showToast('已儲存食譜修改');
+}
+
+function markCookedToday(id){
+  const r = state.recipes.find(x=>x.id === id);
+  if(!r) return;
+  const detailEl = document.getElementById('view-detail');
+  const prevScroll = detailEl.scrollTop;
+
+  r.cook_count = (r.cook_count || 0) + 1;
+  r.last_cooked_at = formatLocalDate(new Date());
+  r.updated_at = Date.now();
+
+  saveVault();
+  renderDetail();
+  detailEl.scrollTop = prevScroll;
+  refreshCurrentView();
+  syncToDrive();
+  showToast('已記錄！共煮過 ' + r.cook_count + ' 次');
 }
 
 function deleteRecipe(id){
   if(!confirm('確定要刪除這道食譜嗎？')) return;
   state.recipes = state.recipes.filter(r=>r.id !== id);
-  saveRecipes();
+  state.meal_plan = state.meal_plan.filter(m=>m.recipeId !== id);
+  saveVault();
   closeDetail();
   refreshCurrentView();
-  syncToDrive();
+  syncToDrive({ allowEmpty: true });
 }
 
 /* ======================= VIEW SWITCHING ======================= */
@@ -727,7 +1245,14 @@ document.querySelectorAll('[data-back="home"]').forEach(btn=>{
   btn.addEventListener('click', goHome);
 });
 
-document.getElementById('detail-back').addEventListener('click', closeDetail);
+document.getElementById('detail-back').addEventListener('click', ()=>{
+  if(state.detailEditing){
+    state.detailEditing = false;
+    renderDetail();
+    return;
+  }
+  closeDetail();
+});
 
 document.getElementById('fab-add').addEventListener('click', openAddSheet);
 
@@ -735,10 +1260,13 @@ document.getElementById('fab-add').addEventListener('click', openAddSheet);
 
 const addOverlay = document.getElementById('add-overlay');
 const addSheet = document.getElementById('add-sheet');
+const addTextarea = document.getElementById('add-textarea');
+const addDetectBadge = document.getElementById('add-detect-badge');
 
 function openAddSheet(){
-  document.getElementById('add-textarea').value = '';
+  addTextarea.value = '';
   clearFilePreview();
+  updateAddDetectBadge();
   setAddStatus(null);
   addOverlay.classList.add('active');
   addSheet.classList.add('active');
@@ -750,29 +1278,132 @@ function closeAddSheet(){
 }
 
 addOverlay.addEventListener('click', closeAddSheet);
+addTextarea.addEventListener('input', updateAddDetectBadge);
+
+function detectInputMode(text, media){
+  const trimmed = (text || '').trim();
+  if(media){
+    return { mode: media.kind === 'video' ? 'video' : 'image' };
+  }
+  if(!trimmed) return { mode: 'empty' };
+
+  const ytMatch = trimmed.match(YOUTUBE_URL_RE);
+  if(ytMatch){
+    const ytUrl = ytMatch[0];
+    const rest = trimmed.replace(ytUrl, '').trim();
+    if(rest.length === 0 || (rest.length <= 120 && !rest.includes('\n'))){
+      return { mode: 'youtube', url: ytUrl, extraText: rest };
+    }
+  }
+
+  if(SINGLE_URL_RE.test(trimmed)){
+    return { mode: 'web', url: trimmed };
+  }
+
+  return { mode: 'text' };
+}
+
+function updateAddDetectBadge(){
+  const info = detectInputMode(addTextarea.value, state.pendingMedia);
+  if(info.mode === 'youtube'){
+    addDetectBadge.className = 'detect-badge active yt';
+    addDetectBadge.textContent = '▶ 偵測到 YouTube 連結，將直接解析影片內容';
+  }else if(info.mode === 'web'){
+    addDetectBadge.className = 'detect-badge active web';
+    addDetectBadge.textContent = '🌐 偵測到網頁連結，將自動讀取食譜內容';
+  }else{
+    addDetectBadge.className = 'detect-badge';
+    addDetectBadge.textContent = '';
+  }
+}
 
 document.getElementById('upload-btn').addEventListener('click', ()=>{
   document.getElementById('add-file-input').click();
 });
 
+document.getElementById('file-clear-btn').addEventListener('click', ()=>{
+  clearFilePreview();
+  updateAddDetectBadge();
+});
+
 document.getElementById('add-file-input').addEventListener('change', (e)=>{
   const file = e.target.files[0];
   if(!file) return;
+  setAddStatus(null);
+
+  const isVideo = (file.type || '').startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp)$/i.test(file.name || '');
+  const isImage = (file.type || '').startsWith('image/');
+
+  if(!isVideo && !isImage){
+    setAddStatus('error', '僅支援圖片或影片檔案');
+    e.target.value = '';
+    return;
+  }
+
+  if(isVideo && file.size > MAX_VIDEO_BYTES){
+    clearFilePreview();
+    setAddStatus('error', '影片大小超過 50MB（目前 ' + formatBytes(file.size) + '），建議裁切為 1 分鐘內短片，或改貼文字／截圖');
+    return;
+  }
+
+  const previewImg = document.getElementById('file-preview-img');
+  const previewVideoIcon = document.getElementById('file-preview-video-icon');
+  const previewName = document.getElementById('file-preview-name');
+  const previewSub = document.getElementById('file-preview-sub');
+
+  if(isVideo){
+    state.pendingMedia = {
+      kind: 'video',
+      file: file,
+      name: file.name || '短影片',
+      size: file.size,
+      mimeType: file.type || 'video/mp4',
+      base64: null
+    };
+    previewImg.style.display = 'none';
+    previewImg.src = '';
+    previewVideoIcon.style.display = 'flex';
+    previewName.textContent = state.pendingMedia.name;
+    previewSub.textContent = '短影片・' + formatBytes(file.size) + (file.size > MAX_INLINE_VIDEO_BYTES ? '（使用 File API 上傳）' : '');
+    document.getElementById('file-preview').classList.add('active');
+    updateAddDetectBadge();
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = ()=>{
     const dataUrl = reader.result;
     const base64 = dataUrl.split(',')[1];
-    state.pendingImage = { mimeType: file.type, base64: base64 };
-    document.getElementById('file-preview-img').src = dataUrl;
-    document.getElementById('file-preview-name').textContent = file.name;
+    state.pendingMedia = {
+      kind: 'image',
+      file: file,
+      name: file.name || '截圖',
+      size: file.size,
+      mimeType: file.type || 'image/jpeg',
+      base64: base64
+    };
+    previewVideoIcon.style.display = 'none';
+    previewImg.style.display = 'block';
+    previewImg.src = dataUrl;
+    previewName.textContent = state.pendingMedia.name;
+    previewSub.textContent = '圖片・' + formatBytes(file.size);
     document.getElementById('file-preview').classList.add('active');
+    updateAddDetectBadge();
+  };
+  reader.onerror = ()=>{
+    setAddStatus('error', '讀取圖片失敗，請再試一次');
   };
   reader.readAsDataURL(file);
 });
 
 function clearFilePreview(){
-  state.pendingImage = null;
+  state.pendingMedia = null;
   document.getElementById('file-preview').classList.remove('active');
+  document.getElementById('file-preview-img').src = '';
+  document.getElementById('file-preview-img').style.display = 'none';
+  document.getElementById('file-preview-video-icon').style.display = 'none';
+  document.getElementById('file-preview-name').textContent = '';
+  document.getElementById('file-preview-sub').textContent = '';
   document.getElementById('add-file-input').value = '';
 }
 
@@ -794,11 +1425,11 @@ function setAddStatus(kind, message){
 document.getElementById('parse-btn').addEventListener('click', handleParseAndSave);
 
 async function handleParseAndSave(){
-  const text = document.getElementById('add-textarea').value.trim();
-  const image = state.pendingImage;
+  const text = addTextarea.value.trim();
+  const media = state.pendingMedia;
 
-  if(!text && !image){
-    setAddStatus('error', '請貼上文字或上傳截圖');
+  if(!text && !media){
+    setAddStatus('error', '請貼上連結、文字或上傳截圖／短片');
     return;
   }
   const key = getGeminiKey();
@@ -808,19 +1439,25 @@ async function handleParseAndSave(){
   }
 
   const parseBtn = document.getElementById('parse-btn');
+  const uploadBtn = document.getElementById('upload-btn');
   parseBtn.disabled = true;
+  uploadBtn.disabled = true;
   setAddStatus('loading', 'AI 解析中…');
 
   try{
-    const recipe = await parseRecipeWithAI(text, image, key);
+    const recipe = await parseRecipeWithAI(text, media, key, (msg)=>{
+      setAddStatus('loading', msg);
+    });
     recipe.id = uuid();
     recipe.created_at = Date.now();
     recipe.updated_at = Date.now();
+    recipe.cook_count = 0;
+    recipe.last_cooked_at = null;
     if(!recipe.category_ingredient) recipe.category_ingredient = inferIngredientCategory(recipe);
     if(!recipe.category_method) recipe.category_method = inferMethodCategory(recipe);
 
-    state.recipes.unshift(recipe);
-    saveRecipes();
+    state.recipes.unshift(migrateRecipe(recipe));
+    saveVault();
     setAddStatus('success', '已儲存「'+(recipe.name||'新食譜')+'」');
     refreshCurrentView();
     syncToDrive();
@@ -830,76 +1467,278 @@ async function handleParseAndSave(){
     }, 900);
   }catch(err){
     console.error(err);
-    setAddStatus('error', '解析失敗：' + (err.message || '請再試一次'));
+    setAddStatus('error', err.userFriendly ? err.message : ('解析失敗：' + (err.message || '請再試一次')));
   }finally{
     parseBtn.disabled = false;
+    uploadBtn.disabled = false;
   }
 }
 
 /* ======================= GEMINI API ======================= */
 
-const SYSTEM_PROMPT = `你是食譜整理助手。使用者會貼上 Instagram / Threads 貼文文字、YouTube 影片說明，或食譜截圖。
-請將內容整理成結構化 JSON，並且只回傳 JSON，不要有其他文字或 markdown 標記。
+const SYSTEM_PROMPT = `你是食譜整理助手。使用者會提供 YouTube 影片、食譜網頁連結、料理短片、食譜截圖，或 Instagram / Threads / 一般文字描述。
+請將內容整理成繁體中文的結構化 JSON，並且只回傳 JSON，不要有其他文字或 markdown 標記。
 
 JSON 格式：
 {
   "name": "食譜名稱",
-  "ingredients": ["食材1 份量", "食材2 份量"],
+  "ingredients": ["豬五花 300g", "醬油 2大匙", "蒜頭 適量"],
+  "ingredients_structured": [
+    { "name": "豬五花", "amount": 300, "unit": "g", "category": "肉品海鮮" },
+    { "name": "醬油", "amount": 2, "unit": "大匙", "category": "乾貨調味" },
+    { "name": "蒜頭", "amount": null, "unit": "適量", "category": "生鮮蔬果" }
+  ],
   "steps": ["步驟1", "步驟2"],
-  "time": 數字（預估烹調分鐘數，沒有就合理推估）,
-  "servings": 數字（人份，沒有就推估為 2）,
+  "time": 20,
+  "servings": 2,
   "tags": ["風格或口味標籤"],
   "notes": "備註（沒有留空字串）",
   "category_ingredient": "從以下選一個最符合的：豬肉、雞肉、牛肉、海鮮、蛋/豆腐、蔬菜、其他",
   "category_method": "從以下選一個最符合的：快手菜、燉煮、涼拌、湯品、烘焙、炒、其他"
-}`;
+}
 
-async function parseRecipeWithAI(text, image, apiKey){
-  const parts = [];
-  parts.push({
-    text: text ? text : '請從這張截圖中提取食譜內容。'
+欄位規範：
+- ingredients_structured 每一項必須包含 name（純食材名稱）、amount（數字如 300 或 0.5；若為適量、少許等非精確量則填 null）、unit（單位字串如 "g"、"ml"、"大匙"、"顆"、"適量"）、category（固定從以下五選一："生鮮蔬果"、"肉品海鮮"、"蛋奶豆腐"、"乾貨調味"、"其他"）。
+- time 為預估烹調分鐘數（數字），沒有就合理推估。
+- servings 為人份（數字），沒有就推估為 2。`;
+
+function friendlyError(msg){
+  const err = new Error(msg);
+  err.userFriendly = true;
+  return err;
+}
+
+function readFileAsBase64(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const dataUrl = String(reader.result || '');
+      const idx = dataUrl.indexOf(',');
+      resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+    };
+    reader.onerror = ()=> reject(friendlyError('讀取檔案失敗，請再試一次'));
+    reader.readAsDataURL(file);
   });
-  if(image){
-    parts.push({
-      inline_data: { mime_type: image.mimeType, data: image.base64 }
+}
+
+async function uploadFileToGemini(file, apiKey, onStatus){
+  onStatus('正在上傳短影片至 Gemini（' + formatBytes(file.size) + '）…');
+  const boundary = 'rv_boundary_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+  const metadataJson = JSON.stringify({ file: { display_name: file.name || 'recipe-video' } });
+  const mimeType = file.type || 'video/mp4';
+  const body = new Blob([
+    '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadataJson + '\r\n',
+    '--' + boundary + '\r\nContent-Type: ' + mimeType + '\r\n\r\n',
+    file,
+    '\r\n--' + boundary + '--'
+  ]);
+
+  let res;
+  try{
+    res = await fetch(GEMINI_FILES_UPLOAD_URL, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'multipart/related; boundary=' + boundary,
+        'X-Goog-Upload-Protocol': 'multipart'
+      },
+      body: body
     });
+  }catch(netErr){
+    throw friendlyError('上傳較大短片失敗（網路或瀏覽器限制），建議裁切至 15MB 以內或改傳截圖');
   }
 
-  const res = await fetch(GEMINI_API_URL, {
+  if(!res.ok){
+    const errText = await res.text();
+    throw new Error('影片上傳錯誤 ' + res.status + ': ' + errText.slice(0, 180));
+  }
+
+  const uploadData = await res.json();
+  let fileInfo = uploadData.file || uploadData;
+  if(!fileInfo || !fileInfo.uri){
+    throw friendlyError('影片上傳回傳格式異常，請改用較短影片或截圖');
+  }
+
+  const maxAttempts = 60;
+  let attempts = 0;
+  while(fileInfo.state === 'PROCESSING' && attempts < maxAttempts){
+    attempts++;
+    onStatus('Gemini 正在處理影片中（約需數秒）…');
+    await sleep(2000);
+    const pollRes = await fetch(GEMINI_FILES_BASE_URL + fileInfo.name, {
+      headers: { 'x-goog-api-key': apiKey }
+    });
+    if(!pollRes.ok){
+      const errText = await pollRes.text();
+      throw new Error('查詢影片狀態失敗 ' + pollRes.status + ': ' + errText.slice(0, 160));
+    }
+    const pollData = await pollRes.json();
+    fileInfo = pollData.file || pollData;
+  }
+
+  if(fileInfo.state === 'FAILED'){
+    throw friendlyError('影片處理失敗，請改用較短的 MP4 影片或上傳截圖');
+  }
+  if(fileInfo.state === 'PROCESSING'){
+    throw friendlyError('影片處理逾時，建議裁切為 1 分鐘內短片再試');
+  }
+
+  return {
+    uri: fileInfo.uri,
+    mimeType: fileInfo.mimeType || mimeType
+  };
+}
+
+async function callGeminiGenerate(payload, apiKey){
+  return fetch(GEMINI_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'x-goog-api-key': apiKey
     },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: parts }],
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      generationConfig: { responseMimeType: 'application/json' }
-    })
+    body: JSON.stringify(payload)
   });
+}
+
+async function parseRecipeWithAI(text, media, apiKey, onStatus){
+  const reportStatus = onStatus || (()=>{});
+  const input = detectInputMode(text, media);
+  const parts = [];
+  let tools = null;
+  let forcedSource = null;
+
+  if(input.mode === 'youtube'){
+    reportStatus('AI 正在解析 YouTube 影片內容…');
+    parts.push({
+      text: (input.extraText ? ('影片標題／說明：' + input.extraText + '\n') : '') +
+        '請仔細分析這支 YouTube 料理影片中的食材、精確份量與完整烹調步驟，整理成指定 JSON 格式。'
+    });
+    parts.push({
+      file_data: { file_uri: input.url }
+    });
+    forcedSource = { type: 'yt', url: input.url };
+  }else if(input.mode === 'web'){
+    reportStatus('AI 正在讀取食譜網頁…');
+    parts.push({
+      text: '請讀取以下網頁中的食譜內容，濾除冗長前言、故事與廣告，抽取結構化食譜並整理成指定 JSON 格式。若該網頁無法讀取、需要登入或不含食譜內容，請只回傳 {"error":"UNREADABLE_URL"}。\n\n網頁連結：' + input.url
+    });
+    tools = [{ url_context: {} }];
+    forcedSource = detectSource(input.url, true);
+  }else if(input.mode === 'video'){
+    const promptText = text
+      ? ('補充說明：' + text + '\n請仔細觀看這支料理短片並整理出完整食材、份量與料理步驟。')
+      : '請仔細觀看這支料理短片，整理出完整食材、份量與料理步驟。';
+    if(media.size <= MAX_INLINE_VIDEO_BYTES){
+      reportStatus('正在讀取短影片並交給 AI 解析…');
+      const base64 = await readFileAsBase64(media.file);
+      parts.push({ text: promptText });
+      parts.push({ inline_data: { mime_type: media.mimeType || 'video/mp4', data: base64 } });
+    }else{
+      const uploaded = await uploadFileToGemini(media.file, apiKey, reportStatus);
+      reportStatus('AI 正在解析影片內容…');
+      parts.push({ text: promptText });
+      parts.push({ file_data: { mime_type: uploaded.mimeType, file_uri: uploaded.uri } });
+    }
+  }else if(input.mode === 'image'){
+    reportStatus('AI 正在辨識截圖內容…');
+    parts.push({
+      text: text ? text : '請從這張截圖中提取食譜內容。'
+    });
+    parts.push({
+      inline_data: { mime_type: media.mimeType, data: media.base64 }
+    });
+  }else{
+    reportStatus('AI 解析文字中…');
+    parts.push({ text: text });
+  }
+
+  const basePayload = {
+    contents: [{ role: 'user', parts: parts }],
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    generationConfig: { responseMimeType: 'application/json' }
+  };
+  if(tools){
+    basePayload.tools = tools;
+  }
+
+  let res = await callGeminiGenerate(basePayload, apiKey);
+
+  // Some Gemini models disallow combining url_context tool with responseMimeType: application/json
+  if(!res.ok && tools && res.status === 400){
+    const errText = await res.text();
+    if(/mime|json|tool|unsupported/i.test(errText)){
+      const retryPayload = {
+        contents: basePayload.contents,
+        systemInstruction: basePayload.systemInstruction,
+        tools: tools
+      };
+      res = await callGeminiGenerate(retryPayload, apiKey);
+    }else{
+      throw new Error('API 錯誤 ' + res.status + ': ' + errText.slice(0, 200));
+    }
+  }
 
   if(!res.ok){
     const errBody = await res.text();
-    throw new Error('API 錯誤 ' + res.status + ': ' + errBody.slice(0,200));
+    if(input.mode === 'youtube' && res.status === 400){
+      throw friendlyError('無法讀取這支 YouTube 影片（請確認影片為公開權限，或改貼影片說明文字／截圖）');
+    }
+    throw new Error('API 錯誤 ' + res.status + ': ' + errBody.slice(0, 200));
   }
 
   const data = await res.json();
-  const rawText = ((data.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-  const jsonStr = extractJson(rawText);
-  const parsed = JSON.parse(jsonStr);
+  const candidate = (data.candidates || [])[0] || {};
+  const rawText = (candidate.content?.parts || []).map(p=>p.text||'').join('').trim();
 
-  return {
+  let parsed;
+  try{
+    const jsonStr = extractJson(rawText);
+    parsed = JSON.parse(jsonStr);
+  }catch(parseErr){
+    if(input.mode === 'web'){
+      throw friendlyError('無法讀取這個網頁的食譜內容（可能受限於網站權限或防爬蟲），建議直接複製內文或截圖貼上。');
+    }
+    throw parseErr;
+  }
+
+  if(parsed && parsed.error){
+    if(input.mode === 'web'){
+      throw friendlyError('無法讀取這個網頁的食譜內容（可能受限於網站權限或防爬蟲），建議直接複製內文或截圖貼上。');
+    }
+    throw friendlyError('無法從提供的內容中擷取食譜，請確認內容是否包含料理資訊。');
+  }
+
+  const structured = normalizeStructuredIngredients(parsed.ingredients_structured);
+  let ingredients = Array.isArray(parsed.ingredients)
+    ? parsed.ingredients.map(s=>String(s||'').trim()).filter(Boolean)
+    : [];
+  if(!ingredients.length && structured){
+    ingredients = structured.map(formatStructuredIngredient);
+  }
+  const steps = Array.isArray(parsed.steps)
+    ? parsed.steps.map(s=>String(s||'').trim()).filter(Boolean)
+    : [];
+
+  if(input.mode === 'web' && !ingredients.length && !steps.length){
+    throw friendlyError('這個網頁沒有擷取到食譜內容（可能受限於網站權限或登入限制），建議直接複製內文或截圖貼上。');
+  }
+
+  const recipe = {
     name: parsed.name || '未命名食譜',
-    ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
-    steps: Array.isArray(parsed.steps) ? parsed.steps : [],
-    time: typeof parsed.time === 'number' ? parsed.time : parseInt(parsed.time) || null,
-    servings: parsed.servings || null,
+    ingredients: ingredients,
+    steps: steps,
+    time: typeof parsed.time === 'number' ? parsed.time : parseInt(parsed.time, 10) || null,
+    servings: typeof parsed.servings === 'number' ? parsed.servings : (parseInt(parsed.servings, 10) || parsed.servings || null),
     tags: Array.isArray(parsed.tags) ? parsed.tags : [],
     notes: parsed.notes || '',
     category_ingredient: INGREDIENT_OPTIONS.includes(parsed.category_ingredient) ? parsed.category_ingredient : null,
     category_method: METHOD_OPTIONS.includes(parsed.category_method) ? parsed.category_method : null,
-    source: detectSource(text)
+    source: forcedSource || detectSource(text, false)
   };
+  if(structured){
+    recipe.ingredients_structured = structured;
+  }
+  return recipe;
 }
 
 function extractJson(str){
@@ -909,11 +1748,13 @@ function extractJson(str){
   return str.slice(start, end+1);
 }
 
-function detectSource(text){
+function detectSource(text, allowWeb){
   if(!text) return null;
-  if(/instagram\.com/i.test(text)) return { type:'ig', url: matchUrl(text) };
-  if(/threads\.net/i.test(text)) return { type:'th', url: matchUrl(text) };
-  if(/youtube\.com|youtu\.be/i.test(text)) return { type:'yt', url: matchUrl(text) };
+  const url = matchUrl(text);
+  if(/instagram\.com/i.test(text)) return { type:'ig', url: url };
+  if(/threads\.(?:net|com)/i.test(text)) return { type:'th', url: url };
+  if(/youtube\.com|youtu\.be/i.test(text)) return { type:'yt', url: url };
+  if(allowWeb && url) return { type:'web', url: url };
   return null;
 }
 function matchUrl(text){
@@ -954,6 +1795,13 @@ document.getElementById('settings-save').addEventListener('click', ()=>{
 
 /* ======================= GOOGLE DRIVE SYNC ======================= */
 
+function handleDriveUnauthorized(){
+  driveAccessToken = null;
+  driveReadyToPush = false;
+  sessionStorage.removeItem('rv_drive_token');
+  setDriveConnected(false);
+}
+
 function initGoogleAuth(){
   const clientId = getGoogleClientId();
   if(!clientId || typeof google === 'undefined' || !google.accounts) return;
@@ -966,9 +1814,13 @@ function initGoogleAuth(){
         return;
       }
       driveAccessToken = resp.access_token;
+      driveReadyToPush = false;
       sessionStorage.setItem('rv_drive_token', driveAccessToken);
       setDriveConnected(true);
-      await syncFromDrive();
+      const ok = await syncFromDrive();
+      if(ok && state.recipes.length > 0){
+        await syncToDrive();
+      }
     }
   });
 }
@@ -980,9 +1832,17 @@ function setDriveConnected(connected){
   label.textContent = connected ? '已連接 Drive' : '連接 Drive';
 }
 
-document.getElementById('drive-btn').addEventListener('click', ()=>{
+document.getElementById('drive-btn').addEventListener('click', async ()=>{
   if(driveAccessToken){
-    syncToDrive();
+    const ok = await syncFromDrive();
+    if(ok){
+      await syncToDrive();
+      showToast('已與 Google Drive 同步');
+    }else if(!driveAccessToken){
+      showToast('Drive 連線已過期，請重新點擊連接');
+    }else{
+      showToast('同步失敗，請稍後再試');
+    }
     return;
   }
   if(!getGoogleClientId()){
@@ -1001,6 +1861,13 @@ async function driveFindFileId(){
     encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and trashed=false") + '&spaces=drive&fields=files(id,name)', {
     headers: { Authorization: 'Bearer ' + driveAccessToken }
   });
+  if(res.status === 401){
+    handleDriveUnauthorized();
+    throw new Error('Drive unauthorized');
+  }
+  if(!res.ok){
+    throw new Error('Drive file lookup failed: ' + res.status);
+  }
   const data = await res.json();
   if(data.files && data.files.length){
     driveFileId = data.files[0].id;
@@ -1010,47 +1877,95 @@ async function driveFindFileId(){
 }
 
 async function syncFromDrive(){
+  if(!driveAccessToken || !state.vaultLoaded) return false;
   try{
-    const id = await driveFindFileId();
-    if(!id) return;
-    const res = await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media', {
+    let id = await driveFindFileId();
+    if(!id){
+      driveReadyToPush = true;
+      return true;
+    }
+    let res = await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media', {
       headers: { Authorization: 'Bearer ' + driveAccessToken }
     });
-    if(!res.ok) return;
-    const remote = await res.json();
-    mergeRemoteRecipes(remote.recipes || []);
-    saveRecipes();
+    if(res.status === 401){
+      handleDriveUnauthorized();
+      return false;
+    }
+    if(res.status === 404){
+      driveFileId = null;
+      localStorage.removeItem('rv_drive_file_id');
+      id = await driveFindFileId();
+      if(!id){
+        driveReadyToPush = true;
+        return true;
+      }
+      res = await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media', {
+        headers: { Authorization: 'Bearer ' + driveAccessToken }
+      });
+    }
+    if(!res.ok) return false;
+
+    const remoteRaw = await res.json();
+    if(!Array.isArray(remoteRaw) && (!remoteRaw || typeof remoteRaw !== 'object')){
+      throw new Error('Invalid Drive vault format');
+    }
+    const remoteVault = normalizeVaultData(remoteRaw);
+    mergeRemoteVault(remoteVault);
+    saveVault();
     refreshCurrentView();
+    driveReadyToPush = true;
+    return true;
   }catch(e){
     console.error('Drive sync (down) failed', e);
+    return false;
   }
 }
 
-function mergeRemoteRecipes(remoteList){
+function mergeRemoteVault(remoteVault){
   const byId = {};
   state.recipes.forEach(r=> byId[r.id] = r);
-  remoteList.map(migrateRecipe).forEach(r=>{
+  (remoteVault.recipes || []).forEach(r=>{
     const local = byId[r.id];
     if(!local || (r.updated_at||0) > (local.updated_at||0)){
       byId[r.id] = r;
     }
   });
   state.recipes = Object.values(byId);
+
+  if(Array.isArray(remoteVault.meal_plan) && remoteVault.meal_plan.length && state.meal_plan.length === 0){
+    state.meal_plan = remoteVault.meal_plan;
+  }
+  if(Array.isArray(remoteVault.shopping_list) && remoteVault.shopping_list.length && state.shopping_list.length === 0){
+    state.shopping_list = remoteVault.shopping_list;
+  }
 }
 
-async function syncToDrive(){
-  if(!driveAccessToken) return;
+async function syncToDrive(options){
+  const allowEmpty = Boolean(options && options.allowEmpty);
+  if(!driveAccessToken || !state.vaultLoaded) return;
   try{
+    if(!driveReadyToPush){
+      const pulled = await syncFromDrive();
+      if(!pulled) return;
+    }
+    if(state.recipes.length === 0 && !allowEmpty && driveFileId){
+      console.warn('Prevented overwriting Drive file with empty recipe list');
+      return;
+    }
+
     const id = await driveFindFileId();
-    const payload = JSON.stringify({ recipes: state.recipes, updated_at: Date.now() });
+    const payload = JSON.stringify(buildVaultPayload());
     const blob = new Blob([payload], { type: 'application/json' });
 
     if(id){
-      await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {
         method: 'PATCH',
         headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'application/json' },
         body: blob
       });
+      if(res.status === 401){
+        handleDriveUnauthorized();
+      }
     }else{
       const form = new FormData();
       form.append('metadata', new Blob([JSON.stringify({ name: DRIVE_FILE_NAME })], { type:'application/json' }));
@@ -1060,10 +1975,16 @@ async function syncToDrive(){
         headers: { Authorization: 'Bearer ' + driveAccessToken },
         body: form
       });
-      const data = await res.json();
-      if(data.id){
-        driveFileId = data.id;
-        localStorage.setItem('rv_drive_file_id', driveFileId);
+      if(res.status === 401){
+        handleDriveUnauthorized();
+        return;
+      }
+      if(res.ok){
+        const data = await res.json();
+        if(data.id){
+          driveFileId = data.id;
+          localStorage.setItem('rv_drive_file_id', driveFileId);
+        }
       }
     }
   }catch(e){
@@ -1080,10 +2001,45 @@ function escapeHtml(str){
 }
 function escapeAttr(str){ return escapeHtml(str); }
 
+function formatLocalDate(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function formatBytes(bytes){
+  if(bytes < 1024) return bytes + ' B';
+  if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function sleep(ms){
+  return new Promise(resolve=> setTimeout(resolve, ms));
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('active');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{
+    el.classList.remove('active');
+  }, 2200);
+}
+
 /* ======================= INIT ======================= */
 
 function init(){
-  state.recipes = loadRecipes();
+  const vault = loadVault();
+  state.schema_version = vault.schema_version;
+  state.recipes = vault.recipes;
+  state.meal_plan = vault.meal_plan;
+  state.shopping_list = vault.shopping_list;
+  if(!state.vaultLoaded){
+    showToast('本地食譜讀取異常，已保護雲端資料不被覆寫');
+  }
   renderHome();
 
   if(getGoogleClientId()){
@@ -1091,6 +2047,7 @@ function init(){
     if(savedToken){
       driveAccessToken = savedToken;
       setDriveConnected(true);
+      syncFromDrive();
     }
     if(window.google && google.accounts){
       initGoogleAuth();
